@@ -68,7 +68,7 @@ function save(){try{localStorage.setItem("cm-complete-v1",JSON.stringify(DB))}ca
 function audit(text){DB.audit.unshift({text,at:new Date().toLocaleString()});save()}
 function notify(text){DB.notifications.unshift({text,at:"Just now"});save()}
 
-let S={view:"site",page:"home",role:null,user:null,module:"Dashboard",lang:"en",branch:"Riyadh",mobileApp:"customer",mobileTab:"Home",loginRole:null};
+let S={view:"site",page:"home",role:null,user:null,module:"Dashboard",lang:"en",branch:"Riyadh",mobileApp:"customer",mobileTab:"Home",loginRole:null,drawer:false};
 const T={en:{login:"Login",book:"Book a Service",track:"Track Ticket",services:"Services",home:"Home",search:"Search 240 modules…",signout:"Sign out",website:"Website",switch:"Switch Portal",launcher:"Module Launcher"},
 ar:{login:"تسجيل الدخول",book:"احجز خدمة",track:"تتبع الطلب",services:"الخدمات",home:"الرئيسية",search:"ابحث في ٢٤٠ وحدة…",signout:"تسجيل الخروج",website:"الموقع",switch:"تبديل البوابة",launcher:"مشغّل الوحدات"}};
 const t=k=>T[S.lang][k]||k;
@@ -79,19 +79,33 @@ function setLang(l){S.lang=l;document.documentElement.lang=l==="ar"?"ar":"en";do
 
 /* ---------- PUBLIC WEBSITE ---------- */
 const PAGES=[["home","Home"],["services","Services"],["amc","AMC Plans"],["parts","Spare Parts"],["projects","Projects"],["book","Book a Service"],["track","Track Ticket"],["about","About"],["reviews","Reviews"],["blog","Blog"],["careers","Careers"],["faq","FAQ"],["contact","Contact"]];
-function go(page){S.view="site";S.page=page;render();window.scrollTo(0,0)}
-function siteShell(inner){return `
+function go(page){S.view="site";S.page=page;S.drawer=false;document.body.classList.remove("drawer-open");render();window.scrollTo(0,0)}
+function toggleDrawer(open){S.drawer=open===undefined?!S.drawer:open;document.body.classList.toggle("drawer-open",S.drawer);render()}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.drawer)toggleDrawer(false)});
+function siteShell(inner){const bn=[["home","⌂","Home"],["services","❄","Services"],["book","＋","Book"],["track","◎","Track"]];
+return `
 <div class="util"><span>📞 +966 11 234 5678</span><span>✉️ info@citymakers.co</span><span>Riyadh • Jeddah • Dammam</span>
 <span><button class="chip" onclick="setLang('en')">EN</button> <button class="chip" onclick="setLang('ar')">العربية</button></span></div>
-<header class="site">${logo()}<nav class="main">${PAGES.map(([p,l])=>`<button class="${S.page===p?"on":""}" onclick="go('${p}')">${l}</button>`).join("")}
-<button class="btn orange small" onclick="showLogin()">${t("login")} 🔐</button></nav></header>
+<header class="site">${logo()}<nav class="main" aria-label="Main">${PAGES.map(([p,l])=>`<button class="${S.page===p?"on":""}" onclick="go('${p}')">${l}</button>`).join("")}</nav>
+<div class="head-actions"><button class="btn orange small head-login" onclick="showLogin()">${t("login")} 🔐</button>
+<button class="burger" aria-label="Open menu" aria-expanded="${S.drawer}" onclick="toggleDrawer(true)"><span></span><span></span><span></span></button></div></header>
+<div class="drawer-backdrop ${S.drawer?"show":""}" onclick="toggleDrawer(false)"></div>
+<aside class="drawer ${S.drawer?"show":""}" aria-label="Menu">
+<div class="drawer-head">${logo()}<button class="drawer-x" aria-label="Close menu" onclick="toggleDrawer(false)">✕</button></div>
+<nav class="drawer-nav">${PAGES.map(([p,l])=>`<button class="${S.page===p?"on":""}" onclick="go('${p}')"><span>${l}</span><span class="chev">›</span></button>`).join("")}</nav>
+<button class="btn orange drawer-cta" onclick="go('book')">${t("book")} →</button>
+<div class="drawer-lang"><button class="chip ${S.lang==="en"?"on":""}" onclick="setLang('en')">EN</button><button class="chip ${S.lang==="ar"?"on":""}" onclick="setLang('ar')">العربية</button></div>
+<p class="drawer-foot">📞 +966 11 234 5678<br>✉️ info@citymakers.co<br>Riyadh • Jeddah • Dammam<br><b>Designed &amp; Developed by PosDevix</b></p>
+</aside>
 ${inner}
+<nav class="site-bottomnav" aria-label="Quick">${bn.map(([p,ic,l])=>`<button class="${S.page===p?"on":""}" onclick="go('${p}')"><span class="bic">${ic}</span>${l}</button>`).join("")}
+<button onclick="showLogin()"><span class="bic">🔐</span>${t("login")}</button></nav>
 <footer class="site"><div>${logo()}<p>HVAC service, AMC and spare parts across Saudi Arabia.</p></div>
 <div><b>Company</b><p><a href="#" onclick="go('about');return false">About</a><br><a href="#" onclick="go('careers');return false">Careers</a><br><a href="#" onclick="go('blog');return false">Blog</a></p></div>
 <div><b>Support</b><p><a href="#" onclick="go('faq');return false">FAQ</a><br><a href="#" onclick="go('track');return false">Track Ticket</a><br><a href="#" onclick="go('contact');return false">Contact</a></p></div>
 <div><b>Designed &amp; Developed by PosDevix</b><p>Complete Platform • ${TOTAL_MODULES} modules<br>Demo prototype — integrations simulated.</p></div></footer>`}
 function hero(title,sub,img){return `<section class="hero"><img class="bg" src="${img}" alt=""><div class="in"><span class="chip">🇸🇦 Saudi Arabia • Riyadh / Jeddah / Dammam</span><h1>${title}</h1><p>${sub}</p>
-<p style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn orange" onclick="go('book')">${t("book")} →</button><button class="btn ghost" onclick="showLogin()">Open Portals Login</button></p></div></section>`}
+<p class="hero-ctas"><button class="btn orange" onclick="go('book')">${t("book")} →</button><button class="btn ghost" onclick="showLogin()">Open Portals Login</button></p></div></section>`}
 function svcCards(){return `<div class="grid g3">${SERVICES.map(s=>`<article class="card photo tilt"><img src="${s.img}" alt="${esc(s.name)}"><div class="pad"><h3>${esc(s.name)}</h3><div class="mut">${esc(s.ar)}</div><p class="mut">${esc(s.desc)}</p><p class="price">from ${sar(s.price)}</p><button class="btn small" onclick="go('book')">Book this service</button></div></article>`).join("")}</div>`}
 function pageHome(){return hero("Cooling Saudi Arabia, one building at a time.","HVAC repair, AMC contracts and genuine spare parts — book online, track your technician live, approve quotations and pay by Mada, bank or cash.","img/riyadh.jpg")+`
 <div class="wrap"><div class="kpis">
@@ -147,7 +161,7 @@ function trackTicket(){const ref=$("#tk-ref").value.trim().toUpperCase();const t
  :`<div class="rules"><b>Not found.</b> Check the reference, e.g. CM-2026-00261.</div>`}
 
 /* ---------- ONE LOGIN ---------- */
-function showLogin(){S.view="login";S.loginRole=S.loginRole||"admin";render();window.scrollTo(0,0)}
+function showLogin(){S.view="login";S.drawer=false;document.body.classList.remove("drawer-open");S.loginRole=S.loginRole||"admin";render();window.scrollTo(0,0)}
 function pageLogin(){const r=S.loginRole,p=PORTALS[r];return `
 <div class="util"><span>🔐 One login for every portal</span><span>Demo OTP: <b>1234</b></span><span><button class="chip" onclick="setLang('en')">EN</button> <button class="chip" onclick="setLang('ar')">العربية</button></span></div>
 <div class="wrap"><button class="btn ghost small" onclick="go('home')">← ${t("website")}</button>
@@ -414,10 +428,12 @@ function mobileBody(app,tab){
  ${DB.tickets.slice(0,3).map(x=>`<div class="card" style="margin-bottom:10px"><b>${x.ref}</b><div>${esc(x.service)}</div>${badge(x.status)} <span class="mut">SLA ${esc(x.sla)}</span></div>`).join("")}`}
 
 /* ---------- RENDER ---------- */
-function render(){const app=$("#app");
- if(S.view==="login")app.innerHTML=pageLogin();
- else if(S.view==="portal")app.innerHTML=pagePortal();
- else app.innerHTML=siteShell(pageSimple());
+function render(){const app=$("#app");let html;
+ if(S.view==="login")html=pageLogin();
+ else if(S.view==="portal")html=pagePortal();
+ else html=siteShell(pageSimple());
+ if(window.CM_IMAGES)for(const k in window.CM_IMAGES)html=html.split(k).join(window.CM_IMAGES[k]);
+ app.innerHTML=html;
  $$("script").forEach(()=>{}); // inline init scripts run on insert in most browsers; also init signature directly:
  if(document.getElementById("sigpad")&&S.view==="portal")initSig();
 }
