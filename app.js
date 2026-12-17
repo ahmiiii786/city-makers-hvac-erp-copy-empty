@@ -68,11 +68,11 @@ function save(){try{localStorage.setItem("cm-complete-v1",JSON.stringify(DB))}ca
 function audit(text){DB.audit.unshift({text,at:new Date().toLocaleString()});save()}
 function notify(text){DB.notifications.unshift({text,at:"Just now"});save()}
 
-let S={view:"site",page:"home",role:null,user:null,module:"Dashboard",lang:"en",branch:"Riyadh",mobileApp:"customer",mobileTab:"Home",loginRole:null,drawer:false};
+let S={view:"site",page:"home",role:null,user:null,module:"Dashboard",lang:"en",branch:"Riyadh",mobileApp:"customer",mobileTab:"Home",loginRole:null,drawer:false,menu:false,side:false};
 const T={en:{login:"Login",book:"Book a Service",track:"Track Ticket",services:"Services",home:"Home",search:"Search 240 modules…",signout:"Sign out",website:"Website",switch:"Switch Portal",launcher:"Module Launcher"},
 ar:{login:"تسجيل الدخول",book:"احجز خدمة",track:"تتبع الطلب",services:"الخدمات",home:"الرئيسية",search:"ابحث في ٢٤٠ وحدة…",signout:"تسجيل الخروج",website:"الموقع",switch:"تبديل البوابة",launcher:"مشغّل الوحدات"}};
 const t=k=>T[S.lang][k]||k;
-function toast(msg,kind=""){const r=$("#toast-root");while(r.children.length>=3)r.firstChild.remove();const d=document.createElement("div");d.className="toast "+kind;d.textContent=msg;$("#toast-root").appendChild(d);setTimeout(()=>d.remove(),5200)}
+function toast(msg,kind=""){const r=$("#toast-root");while(r.children.length>=2)r.firstChild.remove();const d=document.createElement("div");d.className="toast "+kind;d.textContent=msg;$("#toast-root").appendChild(d);setTimeout(()=>d.remove(),4200)}
 function logo(light){return `<div class="logo"><span class="mark"><svg width="28" height="28" viewBox="0 0 64 64"><path d="M12 50V28l12-10v32M28 50V16l14 10v24M46 50V32l8 6v12" stroke="#fff" stroke-width="5" fill="none"/><circle cx="48" cy="14" r="7" fill="#FF7A1A"/></svg></span><span>CITY MAKERS<small>HVAC • AMC • SPARE PARTS</small><span class="ar">صنّاع المدينة</span></span></div>`}
 function badge(s){const k=/paid|delivered|cleared|approved|completed|won|active/i.test(s)?"ok":/reject|fail|overdue|critical/i.test(s)?"bad":/pending|partial|new|assigned|en route|working/i.test(s)?"warn":"";return `<span class="badge ${k}">${esc(s)}</span>`}
 function setLang(l){S.lang=l;document.documentElement.lang=l==="ar"?"ar":"en";document.documentElement.dir=l==="ar"?"rtl":"ltr";render()}
@@ -81,7 +81,7 @@ function setLang(l){S.lang=l;document.documentElement.lang=l==="ar"?"ar":"en";do
 const PAGES=[["home","Home"],["services","Services"],["amc","AMC Plans"],["parts","Spare Parts"],["projects","Projects"],["book","Book a Service"],["track","Track Ticket"],["about","About"],["reviews","Reviews"],["blog","Blog"],["careers","Careers"],["faq","FAQ"],["contact","Contact"]];
 function go(page){S.view="site";S.page=page;S.drawer=false;document.body.classList.remove("drawer-open");render();window.scrollTo(0,0)}
 function toggleDrawer(open){S.drawer=open===undefined?!S.drawer:open;document.body.classList.toggle("drawer-open",S.drawer);render()}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.drawer)toggleDrawer(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(S.drawer)toggleDrawer(false);else if(S.menu){S.menu=false;render()}else if(S.side)toggleSide(false)}});
 function siteShell(inner){const bn=[["home","⌂","Home"],["services","❄","Services"],["book","＋","Book"],["track","◎","Track"]];
 return `
 <div class="util"><span>📞 +966 11 234 5678</span><span>✉️ info@citymakers.co</span><span>Riyadh • Jeddah • Dammam</span>
@@ -163,7 +163,7 @@ function trackTicket(){const ref=$("#tk-ref").value.trim().toUpperCase();const t
 /* ---------- ONE LOGIN ---------- */
 function showLogin(){S.view="login";S.drawer=false;document.body.classList.remove("drawer-open");S.loginRole=S.loginRole||"admin";render();window.scrollTo(0,0)}
 function pageLogin(){const r=S.loginRole,p=PORTALS[r];return `
-<div class="util"><span>🔐 One login for every portal</span><span>Demo OTP: <b>1234</b></span><span><button class="chip" onclick="setLang('en')">EN</button> <button class="chip" onclick="setLang('ar')">العربية</button></span></div>
+<div class="util util-login"><span class="util-hide">🔐 One login for every portal</span><span>Demo OTP: <b>1234</b></span><span><button class="chip" onclick="setLang('en')">EN</button> <button class="chip" onclick="setLang('ar')">العربية</button></span></div>
 <div class="wrap"><button class="btn ghost small" onclick="go('home')">← ${t("website")}</button>
 <h2 class="sec" style="margin-top:18px">Login — اختر البوابة</h2><p class="mut">Pick a role, pick a user, enter OTP <b>1234</b>. ${TOTAL_MODULES} modules behind one login.</p>
 <div class="rolegrid">${Object.entries(PORTALS).map(([k,v])=>`<button class="rolecard ${k===r?"on":""}" onclick="S.loginRole='${k}';render()"><span class="ic">${v.icon}</span><b>${v.label}</b><span class="mut">${v.ar} • ${v.modules.length} modules</span></button>`).join("")}</div>
@@ -179,7 +179,24 @@ function doLogin(e){e.preventDefault();if($("#li-otp").value.trim()!=="1234"){to
  toast("✅ Welcome "+S.user+" — "+PORTALS[S.role].label,"ok");render();window.scrollTo(0,0)}
 function signOut(){S.role=null;S.user=null;go("home");toast("Signed out","ok")}
 function switchPortal(role){S.role=role;S.user=PORTALS[role].users[0];S.module=PORTALS[role].modules[0];S.view="portal";render();window.scrollTo(0,0)}
-function openModule(role,mod){S.role=role;if(!S.user||!PORTALS[role].users.includes(S.user))S.user=PORTALS[role].users[0];S.module=mod;S.view="portal";closeModal();render();window.scrollTo(0,0)}
+function openModule(role,mod){S.role=role;if(!S.user||!PORTALS[role].users.includes(S.user))S.user=PORTALS[role].users[0];S.module=mod;S.view="portal";S.menu=false;S.side=false;closeModal();render();window.scrollTo(0,0)}
+function toggleMenu(){S.menu=!S.menu;render()}
+function toggleSide(open){S.side=open===undefined?!S.side:open;document.body.classList.toggle("drawer-open",S.side);render()}
+function navModule(m){S.module=m;S.side=false;S.menu=false;document.body.classList.remove("drawer-open");render();window.scrollTo(0,0)}
+const NAVICON={"Dashboard":"⌂","Book Service":"＋","My Requests":"🧾","Live Tracking":"◎","Quotations":"📄","Invoices":"🧾","Tickets":"🎫","Dispatch Board":"🗺","SLA Management":"⏱","My Jobs":"🔧","Job Detail & Execution":"🔧","Checklist & Service Report":"✅","My Deliveries":"🚚","Delivery Detail & Execution":"🚚","Proof of Delivery":"✍","Leads Pipeline":"🎯","Inventory / Stock on Hand":"📦","Stock Issues":"📤","Approvals":"✔","Journal Entries":"📒"};
+const NAVLABEL={"Dashboard":"Home","Book Service":"Book","My Requests":"Requests","Live Tracking":"Tracking","Job Detail & Execution":"Job","Checklist & Service Report":"Checklist","Delivery Detail & Execution":"Delivery","Proof of Delivery":"POD","Leads Pipeline":"Leads","Inventory / Stock on Hand":"Inventory","SLA Management":"SLA","Dispatch Board":"Dispatch","Journal Entries":"Journals"};
+function bottomNav(p){return `<nav class="bottomnav" aria-label="Portal quick navigation">${p.modules.slice(0,4).map(m=>`<button class="${m===S.module?"on":""}" onclick="navModule('${esc(m).replace(/'/g,"\\'")}')"><span class="bic">${NAVICON[m]||"•"}</span><span class="blab">${esc(NAVLABEL[m]||m.split(" ")[0])}</span></button>`).join("")}
+ <button onclick="openLauncher()"><span class="bic">🔎</span><span class="blab">All ${TOTAL_MODULES}</span></button></nav>`}
+function userMenu(p){if(!S.menu)return "";
+ const initials=(S.user||"U").split(/[\s—]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+ return `<div class="menu-backdrop" onclick="toggleMenu()"></div><div class="user-menu" role="menu">
+ <div class="um-head"><span class="avatar">${initials}</span><div><b>${esc(S.user)}</b><small>${p.icon} ${p.label} • 📍 ${esc(S.branch)}</small></div></div>
+ <label class="um-label">${t("switch")}</label>
+ <select onchange="S.menu=false;switchPortal(this.value)">${Object.entries(PORTALS).map(([k,v])=>`<option value="${k}" ${k===S.role?"selected":""}>${v.icon} ${v.label} (${v.modules.length})</option>`).join("")}</select>
+ <button class="um-item" onclick="S.menu=false;openLauncher()">🔎 ${t("launcher")} — ${TOTAL_MODULES} modules</button>
+ <button class="um-item" onclick="S.menu=false;setLang(S.lang==='ar'?'en':'ar')">🌐 ${S.lang==="ar"?"English":"العربية"}</button>
+ <button class="um-item" onclick="S.menu=false;go('home')">⌂ ${t("website")}</button>
+ <button class="um-item danger" onclick="S.menu=false;signOut()">⏻ ${t("signout")}</button></div>`}
 
 /* ---------- LAUNCHER / MODAL ---------- */
 function openLauncher(){const items=Object.entries(PORTALS).flatMap(([k,p])=>p.modules.map(m=>({k,p:p.label,m})));
@@ -226,7 +243,7 @@ function genericRows(mod){const names=["Riyadh Tower Co.","Al Noor Mall","Palm H
  return names.map((n,i)=>`<tr><td>CM-${2026}-${String(1000+i*7+mod.length).padStart(4,"0")}</td><td>${n}</td><td>${esc(mod)}</td><td>${["Riyadh","Jeddah","Dammam"][i%3]}</td><td>${badge(["Active","Pending","Completed","Active","Pending"][i])}</td><td>${sar(850+i*1375)}</td></tr>`)}
 function moduleBody(role,mod){
  const head=`<div class="rules"><b>Purpose &amp; specific rules — ${esc(mod)}</b><ul>${rulesFor(mod).map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>`;
- if(mod==="Dashboard")return kpiRow()+head+`<div class="grid g2"><div class="card"><h3>Latest tickets</h3>${tbl(["Ref","Customer","Service","Priority","Status","Tech","SLA","Amount"],ticketRows(DB.tickets.slice(0,5)))}</div>
+ if(mod==="Dashboard")return kpiRow()+head+`<div class="grid g2"><div class="card"><h3>Latest tickets</h3>${DB.tickets.slice(0,5).map(x=>`<div class="mini-row"><div><b>${x.ref}</b><small>${esc(x.customer)} • ${esc(x.service)}</small></div><div class="mini-end">${badge(x.status)}<small>SLA ${esc(x.sla)} • ${sar(x.amount)}</small></div></div>`).join("")}</div>
  <div class="card"><h3>Notifications</h3>${DB.notifications.slice(0,6).map(n=>`<p>🔔 ${esc(n.text)} <span class="mut">${esc(n.at)}</span></p>`).join("")}
  <h3>Revenue by branch (demo)</h3>${[["Riyadh",82],["Jeddah",61],["Dammam",44]].map(b=>`<p>${b[0]} <span class="bar"><i style="width:${b[1]}%"></i></span></p>`).join("")}</div></div>`;
  if(/Ticket|My Jobs|My Requests|Dispatch|Live Tracking|Live Map|Route/.test(mod))
@@ -271,22 +288,32 @@ function moduleBody(role,mod){
 }
 function pagePortal(){const p=PORTALS[S.role];
  if(S.role==="mobile")return pageMobile();
+ const initials=(S.user||"U").split(/[\s—]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
  return `<div class="shell">
- <aside class="side" id="side">${logo()}<div class="grp">${p.icon} ${p.label} • ${p.modules.length} modules</div>
- <nav>${p.modules.map(m=>`<button class="${m===S.module?"on":""}" onclick="S.module='${esc(m).replace(/'/g,"\\'")}';render()"><span>${esc(m)}</span></button>`).join("")}</nav>
+ <div class="side-backdrop ${S.side?"show":""}" onclick="toggleSide(false)"></div>
+ <aside class="side ${S.side?"open":""}" id="side">
+ <div class="side-head">${logo()}<button class="drawer-x side-x" aria-label="Close menu" onclick="toggleSide(false)">✕</button></div>
+ <div class="side-user"><span class="avatar">${initials}</span><div><b>${esc(S.user)}</b><small>${p.icon} ${p.label} • 📍 ${esc(S.branch)}</small></div></div>
+ <div class="grp">${p.icon} ${p.label} • ${p.modules.length} modules</div>
+ <nav>${p.modules.map(m=>`<button class="${m===S.module?"on":""}" onclick="navModule('${esc(m).replace(/'/g,"\\'")}')"><span>${esc(m)}</span></button>`).join("")}</nav>
+ <div class="side-actions">
+ <label class="um-label light">${t("switch")}</label>
+ <select onchange="switchPortal(this.value)">${Object.entries(PORTALS).map(([k,v])=>`<option value="${k}" ${k===S.role?"selected":""}>${v.icon} ${v.label} (${v.modules.length})</option>`).join("")}</select>
+ <button class="side-btn" onclick="toggleSide(false);openLauncher()">🔎 ${t("launcher")} — ${TOTAL_MODULES}</button>
+ <button class="side-btn" onclick="setLang(S.lang==='ar'?'en':'ar')">🌐 ${S.lang==="ar"?"English":"العربية"}</button>
+ <button class="side-btn" onclick="go('home')">⌂ ${t("website")}</button>
+ <button class="side-btn danger" onclick="signOut()">⏻ ${t("signout")}</button></div>
  <div class="sidefoot">Designed &amp; Developed by <b>PosDevix</b><br>Simulations labelled: ZATCA, payments, WhatsApp, GPS.</div></aside>
- <div class="main"><div class="topbar"><button class="btn ghost small" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
- <h1>${esc(S.module)}</h1><span class="chip">${p.icon} ${p.label}</span><span class="chip">👤 ${esc(S.user)}</span><span class="chip">📍 ${esc(S.branch)}</span>
- <span style="margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap">
- <button class="btn ghost small" onclick="openLauncher()">🔎 ${TOTAL_MODULES} modules</button>
- <select style="width:auto" onchange="switchPortal(this.value)"><option value="">${t("switch")}…</option>${Object.entries(PORTALS).map(([k,v])=>`<option value="${k}" ${k===S.role?"selected":""}>${v.icon} ${v.label} (${v.modules.length})</option>`).join("")}</select>
- <button class="btn ghost small" onclick="setLang(S.lang==='ar'?'en':'ar')">${S.lang==="ar"?"EN":"العربية"}</button>
- <button class="btn ghost small" onclick="go('home')">${t("website")}</button>
- <button class="btn small danger" onclick="signOut()">${t("signout")}</button></span></div>
+ <div class="main"><div class="topbar">
+ <button class="icon-btn top-burger" aria-label="Open portal menu" onclick="toggleSide(true)"><span></span><span></span><span></span></button>
+ <div class="top-title"><h1>${esc(S.module)}</h1><small>${p.icon} ${p.label} • ${esc(S.branch)}</small></div>
+ <span class="top-spacer"></span>
+ <button class="btn ghost small top-launcher" onclick="openLauncher()">🔎 <span class="top-launcher-lab">${TOTAL_MODULES} modules</span></button>
+ <button class="avatar-btn" aria-label="Account menu" aria-expanded="${S.menu}" onclick="toggleMenu()"><span class="avatar">${initials}</span><span class="avatar-name">${esc((S.user||"").split(" —")[0])}</span><span class="chev">▾</span></button>
+ ${userMenu(p)}</div>
  <div class="content"><div class="banner"><img src="${p.img}" alt=""><div class="ov"><span class="chip">${p.ar}</span><h2>${esc(S.module)}</h2><div>${p.label} • ${esc(S.branch)} branch • shared live dataset</div></div></div>
  ${moduleBody(S.role,S.module)}</div></div></div>
- <nav class="bottomnav">${p.modules.slice(0,4).map(m=>`<button class="${m===S.module?"on":""}" onclick="S.module='${esc(m).replace(/'/g,"\\'")}';render()">${esc(m.split(" ")[0])}</button>`).join("")}
- <button onclick="openLauncher()">🔎 All</button></nav>`}
+ ${bottomNav(p)}`}
 
 /* ---------- KEY FLOWS (rules enforced) ---------- */
 function assignNext(){const tk=DB.tickets.find(x=>x.status==="New");
@@ -398,19 +425,22 @@ function pageMobile(){const app=S.mobileApp,tabs=app==="customer"?["Home","Book"
  <div class="apphead"><b>${app==="customer"?"🏢 Customer App":"🔧 Technician App"}</b><div style="font-size:12px;opacity:.85">${os==="ios"?"iOS":"Android"} • City Makers • OTP 1234 demo</div></div>
  <div class="appbody">${mobileBody(app,S.mobileTab)}</div>
  <div class="tabbar">${tabs.map(tb=>`<button class="${S.mobileTab===tb?"on":""}" onclick="S.mobileTab='${tb}';render()">${tb}</button>`).join("")}</div></div></div>`;
- return `<div class="util"><span>📱 Mobile App — Customer 16 modules + Technician 10 modules</span><span>Shared dataset with all portals</span></div>
- <div class="wrap"><p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost small" onclick="go('home')">← Website</button>
- <button class="btn ${app==="customer"?"orange":"ghost"} small" onclick="S.mobileApp='customer';S.mobileTab='Home';render()">Customer App</button>
- <button class="btn ${app==="technician"?"orange":"ghost"} small" onclick="S.mobileApp='technician';S.mobileTab='Home';render()">Technician App</button>
- <button class="btn ghost small" onclick="openLauncher()">🔎 ${TOTAL_MODULES} modules</button>
- <button class="btn ghost small" onclick="setLang(S.lang==='ar'?'en':'ar')">${S.lang==="ar"?"EN":"العربية"}</button>
- <button class="btn small danger" onclick="signOut()">${t("signout")}</button></p>
+ return `<div class="util util-login"><span>📱 Mobile App — Customer 16 + Technician 10 modules</span><span class="util-hide">Shared dataset with all portals</span></div>
+ <div class="wrap mobile-wrap">
+ <div class="mobile-toolbar">
+ <button class="icon-btn" aria-label="Back to website" onclick="go('home')">←</button>
+ <div class="segmented" role="tablist">
+ <button class="${app==="customer"?"on":""}" onclick="S.mobileApp='customer';S.mobileTab='Home';render()">🏢 Customer</button>
+ <button class="${app==="technician"?"on":""}" onclick="S.mobileApp='technician';S.mobileTab='Home';render()">🔧 Technician</button></div>
+ <button class="icon-btn" aria-label="All modules" onclick="openLauncher()">🔎</button>
+ <button class="icon-btn lang-btn" aria-label="Language" onclick="setLang(S.lang==='ar'?'en':'ar')">${S.lang==="ar"?"EN":"ع"}</button>
+ <button class="icon-btn danger-icon" aria-label="${t("signout")}" onclick="signOut()">⏻</button></div>
  <h2 class="sec">${app==="customer"?"Customer App":"Technician App"} — Android &amp; iOS</h2>
  <p class="mut">Guided flow: book in Customer App → job appears for Technician → completion gate → invoice → pay. GPS, Apple Pay, push and camera are simulated.</p>
  <div class="phones">${scr("android")}${scr("ios")}</div>
  <div class="rules"><b>All mobile modules:</b> ${PORTALS.mobile.modules.join(" • ")}</div>
  <p class="mut" style="text-align:center">Designed &amp; Developed by <b>PosDevix</b></p></div>
- <nav class="bottomnav">${tabs.map(tb=>`<button class="${S.mobileTab===tb?"on":""}" onclick="S.mobileTab='${tb}';render()">${tb}</button>`).join("")}</nav>`}
+ <nav class="bottomnav">${tabs.map(tb=>`<button class="${S.mobileTab===tb?"on":""}" onclick="S.mobileTab='${tb}';render()"><span class="bic">${{Home:"⌂",Book:"＋",Track:"◎",Pay:"💳",Profile:"👤",Jobs:"🔧",Route:"🗺",Earnings:"💰"}[tb]||"•"}</span><span class="blab">${tb}</span></button>`).join("")}</nav>`}
 function mobileBody(app,tab){
  if(app==="customer"){
   if(tab==="Book")return `<h3>Book a Service</h3>${SERVICES.slice(0,4).map(s=>`<div class="card" style="margin-bottom:10px"><b>${esc(s.name)}</b><div class="mut">from ${sar(s.price)}</div><button class="btn small orange" onclick="go('book')">Book</button></div>`).join("")}`;
