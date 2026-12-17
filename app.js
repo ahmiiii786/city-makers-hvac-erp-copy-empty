@@ -74,6 +74,7 @@ ar:{login:"تسجيل الدخول",book:"احجز خدمة",track:"تتبع ا�
 const t=k=>T[S.lang][k]||k;
 function toast(msg,kind=""){const r=$("#toast-root");while(r.children.length>=2)r.firstChild.remove();const d=document.createElement("div");d.className="toast "+kind;d.textContent=msg;$("#toast-root").appendChild(d);setTimeout(()=>d.remove(),4200)}
 function logo(light){return `<div class="logo"><span class="mark"><svg width="28" height="28" viewBox="0 0 64 64"><path d="M12 50V28l12-10v32M28 50V16l14 10v24M46 50V32l8 6v12" stroke="#fff" stroke-width="5" fill="none"/><circle cx="48" cy="14" r="7" fill="#FF7A1A"/></svg></span><span>CITY MAKERS<small>HVAC • AMC • SPARE PARTS</small><span class="ar">صنّاع المدينة</span></span></div>`}
+function posBrand(cls=""){return `<a class="posbrand ${cls}" href="https://posdevix.com" target="_blank" rel="noopener" aria-label="Designed and Developed by PosDevix"><img src="img/posdevix-logo.png" alt="PosDevix" width="256" height="256"><span class="posbrand-tx"><small>Designed &amp; Developed by</small><b>PosDevix</b><small class="posbrand-sub">POS &amp; Digital Solutions</small></span></a>`}
 function badge(s){const k=/paid|delivered|cleared|approved|completed|won|active/i.test(s)?"ok":/reject|fail|overdue|critical/i.test(s)?"bad":/pending|partial|new|assigned|en route|working/i.test(s)?"warn":"";return `<span class="badge ${k}">${esc(s)}</span>`}
 function setLang(l){S.lang=l;document.documentElement.lang=l==="ar"?"ar":"en";document.documentElement.dir=l==="ar"?"rtl":"ltr";render()}
 
@@ -84,7 +85,7 @@ function toggleDrawer(open){S.drawer=open===undefined?!S.drawer:open;document.bo
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(S.drawer)toggleDrawer(false);else if(S.menu){S.menu=false;render()}else if(S.side)toggleSide(false)}});
 function siteShell(inner){const bn=[["home","⌂","Home"],["services","❄","Services"],["book","＋","Book"],["track","◎","Track"]];
 return `
-<div class="util"><span>📞 +966 11 234 5678</span><span>✉️ info@citymakers.co</span><span>Riyadh • Jeddah • Dammam</span>
+<div class="util"><span>📞 +966 11 234 5678</span><span>✉️ info@citymakers.co</span><span>Riyadh • Jeddah • Dammam</span>${posBrand("posbrand-util")}
 <span><button class="chip" onclick="setLang('en')">EN</button> <button class="chip" onclick="setLang('ar')">العربية</button></span></div>
 <header class="site">${logo()}<nav class="main" aria-label="Main">${PAGES.map(([p,l])=>`<button class="${S.page===p?"on":""}" onclick="go('${p}')">${l}</button>`).join("")}</nav>
 <div class="head-actions"><button class="btn orange small head-login" onclick="showLogin()">${t("login")} 🔐</button>
@@ -95,7 +96,7 @@ return `
 <nav class="drawer-nav">${PAGES.map(([p,l])=>`<button class="${S.page===p?"on":""}" onclick="go('${p}')"><span>${l}</span><span class="chev">›</span></button>`).join("")}</nav>
 <button class="btn orange drawer-cta" onclick="go('book')">${t("book")} →</button>
 <div class="drawer-lang"><button class="chip ${S.lang==="en"?"on":""}" onclick="setLang('en')">EN</button><button class="chip ${S.lang==="ar"?"on":""}" onclick="setLang('ar')">العربية</button></div>
-<p class="drawer-foot">📞 +966 11 234 5678<br>✉️ info@citymakers.co<br>Riyadh • Jeddah • Dammam<br><b>Designed &amp; Developed by PosDevix</b></p>
+<p class="drawer-foot">📞 +966 11 234 5678<br>✉️ info@citymakers.co<br>Riyadh • Jeddah • Dammam</p>${posBrand("posbrand-drawer")}
 </aside>
 ${inner}
 <nav class="site-bottomnav" aria-label="Quick">${bn.map(([p,ic,l])=>`<button class="${S.page===p?"on":""}" onclick="go('${p}')"><span class="bic">${ic}</span>${l}</button>`).join("")}
@@ -103,7 +104,7 @@ ${inner}
 <footer class="site"><div>${logo()}<p>HVAC service, AMC and spare parts across Saudi Arabia.</p></div>
 <div><b>Company</b><p><a href="#" onclick="go('about');return false">About</a><br><a href="#" onclick="go('careers');return false">Careers</a><br><a href="#" onclick="go('blog');return false">Blog</a></p></div>
 <div><b>Support</b><p><a href="#" onclick="go('faq');return false">FAQ</a><br><a href="#" onclick="go('track');return false">Track Ticket</a><br><a href="#" onclick="go('contact');return false">Contact</a></p></div>
-<div><b>Designed &amp; Developed by PosDevix</b><p>Complete Platform • ${TOTAL_MODULES} modules<br>Demo prototype — integrations simulated.</p></div></footer>`}
+<div class="footer-brand">${posBrand("posbrand-footer")}<p>Complete Platform • ${TOTAL_MODULES} modules<br>Demo prototype — integrations simulated.</p></div></footer>`}
 function hero(title,sub,img){return `<section class="hero"><img class="bg" src="${img}" alt=""><div class="in"><span class="chip">🇸🇦 Saudi Arabia • Riyadh / Jeddah / Dammam</span><h1>${title}</h1><p>${sub}</p>
 <p class="hero-ctas"><button class="btn orange" onclick="go('book')">${t("book")} →</button><button class="btn ghost" onclick="showLogin()">Open Portals Login</button></p></div></section>`}
 function svcCards(){return `<div class="grid g3">${SERVICES.map(s=>`<article class="card photo tilt"><img src="${s.img}" alt="${esc(s.name)}"><div class="pad"><h3>${esc(s.name)}</h3><div class="mut">${esc(s.ar)}</div><p class="mut">${esc(s.desc)}</p><p class="price">from ${sar(s.price)}</p><button class="btn small" onclick="go('book')">Book this service</button></div></article>`).join("")}</div>`}
@@ -163,16 +164,16 @@ function trackTicket(){const ref=$("#tk-ref").value.trim().toUpperCase();const t
 /* ---------- ONE LOGIN ---------- */
 function showLogin(){S.view="login";S.drawer=false;document.body.classList.remove("drawer-open");S.loginRole=S.loginRole||"admin";render();window.scrollTo(0,0)}
 function pageLogin(){const r=S.loginRole,p=PORTALS[r];return `
-<div class="util util-login"><span class="util-hide">🔐 One login for every portal</span><span>Demo OTP: <b>1234</b></span><span><button class="chip" onclick="setLang('en')">EN</button> <button class="chip" onclick="setLang('ar')">العربية</button></span></div>
+<div class="util util-login"><span class="util-hide">🔐 One login for every portal</span>${posBrand("posbrand-util")}<span>Demo OTP: <b>1234</b></span><span><button class="chip" onclick="setLang('en')">EN</button> <button class="chip" onclick="setLang('ar')">العربية</button></span></div>
 <div class="wrap"><button class="btn ghost small" onclick="go('home')">← ${t("website")}</button>
-<h2 class="sec" style="margin-top:18px">Login — اختر البوابة</h2><p class="mut">Pick a role, pick a user, enter OTP <b>1234</b>. ${TOTAL_MODULES} modules behind one login.</p>
+<div class="login-brand">${posBrand("posbrand-login")}</div><h2 class="sec" style="margin-top:18px">Login — اختر البوابة</h2><p class="mut">Pick a role, pick a user, enter OTP <b>1234</b>. ${TOTAL_MODULES} modules behind one login.</p>
 <div class="rolegrid">${Object.entries(PORTALS).map(([k,v])=>`<button class="rolecard ${k===r?"on":""}" onclick="S.loginRole='${k}';render()"><span class="ic">${v.icon}</span><b>${v.label}</b><span class="mut">${v.ar} • ${v.modules.length} modules</span></button>`).join("")}</div>
 <form class="card" style="margin-top:22px" onsubmit="doLogin(event)"><h3>${p.icon} ${p.label} — ${p.modules.length} modules</h3>
 <div class="formgrid"><div class="field"><label>User</label><select id="li-user">${p.users.map(u=>`<option>${esc(u)}</option>`).join("")}</select></div>
 <div class="field"><label>OTP (demo: 1234)</label><input id="li-otp" inputmode="numeric" placeholder="1234" value="1234"></div>
 <div class="field"><label>Branch</label><select id="li-branch"><option>Riyadh</option><option>Jeddah</option><option>Dammam</option><option>All Branches</option></select></div>
 <div class="field"><label>&nbsp;</label><button class="btn orange" style="width:100%">Login to ${p.label} →</button></div></div>
-<p class="mut">Quick demo accounts: every role above, OTP 1234. Simulations labelled — production needs real auth.</p></form></div>`}
+<p class="mut">Quick demo accounts: every role above, OTP 1234. Simulations labelled — production needs real auth.</p><div class="login-brand-foot">${posBrand("posbrand-card")}</div></form></div>`}
 function doLogin(e){e.preventDefault();if($("#li-otp").value.trim()!=="1234"){toast("❌ Wrong OTP — demo OTP is 1234","bad");return}
  S.role=S.loginRole;S.user=$("#li-user").value;S.branch=$("#li-branch").value;S.view="portal";
  S.module=PORTALS[S.role].modules[0];audit(S.user+" logged in to "+PORTALS[S.role].label);
@@ -196,7 +197,7 @@ function userMenu(p){if(!S.menu)return "";
  <button class="um-item" onclick="S.menu=false;openLauncher()">🔎 ${t("launcher")} — ${TOTAL_MODULES} modules</button>
  <button class="um-item" onclick="S.menu=false;setLang(S.lang==='ar'?'en':'ar')">🌐 ${S.lang==="ar"?"English":"العربية"}</button>
  <button class="um-item" onclick="S.menu=false;go('home')">⌂ ${t("website")}</button>
- <button class="um-item danger" onclick="S.menu=false;signOut()">⏻ ${t("signout")}</button></div>`}
+ <button class="um-item danger" onclick="S.menu=false;signOut()">⏻ ${t("signout")}</button><div class="um-brand">${posBrand("posbrand-menu")}</div></div>`}
 
 /* ---------- LAUNCHER / MODAL ---------- */
 function openLauncher(){const items=Object.entries(PORTALS).flatMap(([k,p])=>p.modules.map(m=>({k,p:p.label,m})));
@@ -204,7 +205,7 @@ function openLauncher(){const items=Object.entries(PORTALS).flatMap(([k,p])=>p.m
  <h3 style="margin-top:0">🔎 ${t("launcher")} — ${TOTAL_MODULES} modules</h3>
  <input id="lc-q" placeholder="${t("search")}" oninput="filterLauncher(this.value)">
  <div id="lc-list">${items.map(x=>`<button class="item" data-s="${esc((x.p+" "+x.m).toLowerCase())}" onclick="openModule('${x.k}','${esc(x.m).replace(/'/g,"\\'")}')"><span>${esc(x.m)}</span><span class="badge">${esc(x.p)}</span></button>`).join("")}</div>
- <p><button class="btn ghost" onclick="closeModal()">Close</button></p></div></div>`;setTimeout(()=>$("#lc-q")?.focus(),60)}
+ <div class="launch-foot"><button class="btn ghost" onclick="closeModal()">Close</button>${posBrand("posbrand-card")}</div></div></div>`;setTimeout(()=>$("#lc-q")?.focus(),60)}
 function filterLauncher(q){q=q.toLowerCase();$$("#lc-list .item").forEach(el=>el.style.display=el.dataset.s.includes(q)?"flex":"none")}
 function modal(html){$("#modal-root").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="box">${html}</div></div>`}
 function closeModal(){$("#modal-root").innerHTML=""}
@@ -235,12 +236,13 @@ function kpiRow(){const open=DB.tickets.filter(x=>x.status!=="Completed").length
  <div class="kpi"><b>${sar(recv)}</b><span>Receivables</span></div>
  <div class="kpi"><b>${DB.approvals.filter(a=>a.status==="Pending").length}</b><span>Pending approvals</span></div>
  <div class="kpi"><b>${low}</b><span>Low-stock items</span></div></div>`}
-function tbl(head,rows){return `<div class="tblwrap"><table><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.join("")||`<tr><td colspan="${head.length}">No records yet.</td></tr>`}</table></div>`}
+function tbl(head,rows){return `<div class="tblwrap"><table><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.join("")||`<tr><td colspan="${head.length}"><div class="empty-state">No records yet.${posBrand("posbrand-card")}</div></td></tr>`}</table></div>`}
 function ticketRows(list){return list.map(x=>`<tr><td>${x.ref}</td><td>${esc(x.customer)}</td><td>${esc(x.service)}</td><td>${badge(x.priority)}</td><td>${badge(x.status)}</td><td>${esc(x.tech)}</td><td>${esc(x.sla)}</td><td>${sar(x.amount)}</td></tr>`)}
 function invoiceRows(){return DB.invoices.map(i=>`<tr><td>${i.ref}</td><td>${esc(i.customer)}</td><td>${sar(i.net)}</td><td>${sar(i.vat)}</td><td>${sar(i.total)}</td><td>${sar(i.paid)}</td><td>${sar(i.total-i.paid)}</td><td>${badge(i.status)}</td><td>${esc(i.zatca)}</td>
 <td>${i.total>i.paid?`<button class="btn small" onclick="payModal('${i.ref}')">Collect</button>`:""}</td></tr>`)}
 function genericRows(mod){const names=["Riyadh Tower Co.","Al Noor Mall","Palm Hotel Group","Sahara Offices","Jeddah Corniche Hotel"];
  return names.map((n,i)=>`<tr><td>CM-${2026}-${String(1000+i*7+mod.length).padStart(4,"0")}</td><td>${n}</td><td>${esc(mod)}</td><td>${["Riyadh","Jeddah","Dammam"][i%3]}</td><td>${badge(["Active","Pending","Completed","Active","Pending"][i])}</td><td>${sar(850+i*1375)}</td></tr>`)}
+function docFoot(){return `<div class="doc-foot">${posBrand("posbrand-doc")}<span>City Makers Complete Platform • Demo document — integrations simulated</span></div>`}
 function moduleBody(role,mod){
  const head=`<div class="rules"><b>Purpose &amp; specific rules — ${esc(mod)}</b><ul>${rulesFor(mod).map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>`;
  if(mod==="Dashboard")return kpiRow()+head+`<div class="grid g2"><div class="card"><h3>Latest tickets</h3>${DB.tickets.slice(0,5).map(x=>`<div class="mini-row"><div><b>${x.ref}</b><small>${esc(x.customer)} • ${esc(x.service)}</small></div><div class="mini-end">${badge(x.status)}<small>SLA ${esc(x.sla)} • ${sar(x.amount)}</small></div></div>`).join("")}</div>
@@ -251,9 +253,9 @@ function moduleBody(role,mod){
    +`<p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="assignNext()">Auto-assign next New ticket</button><button class="btn orange" onclick="openModule('technician','Job Detail & Execution')">Open Job Execution →</button></p>`;
  if(mod==="Job Detail & Execution"||mod==="Checklist & Service Report"||mod==="Technician: Job Execution"||mod==="Technician: Checklist & Signature")return head+jobExec();
  if(/Invoice|ZATCA|Statements|Customers Ledger/.test(mod))return head+tbl(["Invoice","Customer","Net","VAT 15%","Total","Paid","Balance","Status","ZATCA",""],invoiceRows())
-   +`<p><button class="btn" onclick="resubmitZatca()">Try resubmit cleared invoice (rule test)</button></p>`;
+   +`<p><button class="btn" onclick="resubmitZatca()">Try resubmit cleared invoice (rule test)</button></p>`+docFoot();
  if(/Payment|Receipt|COD/.test(mod))return head+tbl(["Invoice","Customer","Net","VAT","Total","Paid","Balance","Status","ZATCA",""],invoiceRows())
-   +`<h3>Receipts</h3>`+tbl(["Receipt","Invoice","Amount","Method"],DB.receipts.map(r=>`<tr><td>${r.ref}</td><td>${r.invoice}</td><td>${sar(r.amount)}</td><td>${esc(r.method)}</td></tr>`));
+   +`<h3>Receipts</h3>`+tbl(["Receipt","Invoice","Amount","Method"],DB.receipts.map(r=>`<tr><td>${r.ref}</td><td>${r.invoice}</td><td>${sar(r.amount)}</td><td>${esc(r.method)}</td></tr>`))+docFoot();
  if(mod==="Approvals")return head+tbl(["Ref","Type","Detail","Requested by","Amount","Status",""],DB.approvals.map(a=>`<tr><td>${a.ref}</td><td>${esc(a.type)}</td><td>${esc(a.detail)}</td><td>${esc(a.by)}</td><td>${sar(a.amount)}</td><td>${badge(a.status)}</td>
    <td>${a.status==="Pending"?`<button class="btn small ok" onclick="decideApproval('${a.ref}',true)">Approve</button> <button class="btn small danger" onclick="decideApproval('${a.ref}',false)">Reject</button>`:""}</td></tr>`));
  if(/Quotation|AMC Selling/.test(mod))return head+tbl(["Quote","Customer","Net","VAT 15%","Total","Discount","Status"],DB.quotations.map(q=>`<tr><td>${q.ref}</td><td>${esc(q.customer)}</td><td>${sar(q.net)}</td><td>${sar(q.vat)}</td><td>${sar(q.total)}</td><td>${q.discount}%</td><td>${badge(q.status)}</td></tr>`))
@@ -282,6 +284,10 @@ function moduleBody(role,mod){
  if(/Book Service/.test(mod))return head+`<div class="card"><p>Book from the public website — the ticket appears in every portal.</p><button class="btn orange" onclick="go('book')">Open Booking Form</button></div>`;
  if(/Help|Guide|Support|Knowledge/.test(mod))return head+`<div class="card"><h3>Guide &amp; Rules</h3><p class="mut">Login OTP 1234 for every role. Key enforced rules: completion gate, no self-approval, discount &gt;10% escalation, credit-note-only invoices, ZATCA resubmit rejected-only, balanced journals, stock issue limit, POD + exact COD, commission on collected only, VAT 15%, year-aware numbering.</p>
    <button class="btn" onclick="openLauncher()">Browse all ${TOTAL_MODULES} modules</button></div>`;
+ if(/Print Documents|^Documents$|Service Reports/.test(mod)){const i=DB.invoices[0];return head+`<div class="card printdoc"><div class="printdoc-head">${logo()}<div class="printdoc-meta"><b>Tax Invoice ${i.ref}</b><small>VAT 15% • ZATCA ${esc(i.zatca)}</small></div></div>
+   <p><b>Customer:</b> ${esc(i.customer)}<br><b>Net:</b> ${sar(i.net)} &nbsp; <b>VAT:</b> ${sar(i.vat)} &nbsp; <b>Total:</b> ${sar(i.total)} &nbsp; <b>Paid:</b> ${sar(i.paid)} &nbsp; <b>Balance:</b> ${sar(i.total-i.paid)}</p>
+   ${tbl(["Receipt","Invoice","Amount","Method"],DB.receipts.map(r=>`<tr><td>${r.ref}</td><td>${r.invoice}</td><td>${sar(r.amount)}</td><td>${esc(r.method)}</td></tr>`))}
+   ${docFoot()}<p><button class="btn" onclick="window.print()">🖨 Print / Save PDF</button></p></div>`}
  return head+kpiRow()+tbl(["Ref","Customer / Record","Module","Branch","Status","Amount"],genericRows(mod))
    +`<p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="toast('Record created in ${esc(mod)} (demo)','ok');audit('Record created in ${esc(mod)}')">+ New Record</button>
    <button class="btn ghost" onclick="downloadCSV('${esc(mod)}')">Export CSV</button></p>`;
@@ -303,7 +309,7 @@ function pagePortal(){const p=PORTALS[S.role];
  <button class="side-btn" onclick="setLang(S.lang==='ar'?'en':'ar')">🌐 ${S.lang==="ar"?"English":"العربية"}</button>
  <button class="side-btn" onclick="go('home')">⌂ ${t("website")}</button>
  <button class="side-btn danger" onclick="signOut()">⏻ ${t("signout")}</button></div>
- <div class="sidefoot">Designed &amp; Developed by <b>PosDevix</b><br>Simulations labelled: ZATCA, payments, WhatsApp, GPS.</div></aside>
+ <div class="sidefoot">${posBrand("posbrand-side")}<span>Simulations labelled: ZATCA, payments, WhatsApp, GPS.</span></div></aside>
  <div class="main"><div class="topbar">
  <button class="icon-btn top-burger" aria-label="Open portal menu" onclick="toggleSide(true)"><span></span><span></span><span></span></button>
  <div class="top-title"><h1>${esc(S.module)}</h1><small>${p.icon} ${p.label} • ${esc(S.branch)}</small></div>
@@ -359,7 +365,7 @@ function payModal(ref){const i=DB.invoices.find(x=>x.ref===ref);const bal=i.tota
  modal(`<h3>💳 Collect payment — ${ref}</h3><p>${esc(i.customer)} • Total ${sar(i.total)} • Paid ${sar(i.paid)} • <b>Balance ${sar(bal)}</b></p>
  <div class="field"><label>Amount (partial allowed)</label><input id="pay-amt" type="number" value="${bal}"></div>
  <div class="field"><label>Method (simulated)</label><select id="pay-m"><option>Mada (simulated)</option><option>Apple Pay (simulated)</option><option>HyperPay (simulated)</option><option>Stripe (simulated)</option><option>Bank transfer</option><option>Cash</option></select></div>
- <p style="display:flex;gap:10px"><button class="btn orange" onclick="doPay('${ref}')">Confirm Payment</button><button class="btn ghost" onclick="closeModal()">Cancel</button></p>`)}
+ <p style="display:flex;gap:10px"><button class="btn orange" onclick="doPay('${ref}')">Confirm Payment</button><button class="btn ghost" onclick="closeModal()">Cancel</button></p>${docFoot()}`)}
 function doPay(ref){const i=DB.invoices.find(x=>x.ref===ref);const amt=+$("#pay-amt").value;const bal=i.total-i.paid;
  if(!(amt>0)){toast("❌ Enter an amount above zero","bad");return}
  if(amt>bal){toast("❌ Refused: amount exceeds balance "+sar(bal),"bad");return}
@@ -403,7 +409,7 @@ function podModal(ref){const d=DB.deliveries.find(x=>x.ref===ref);POD={sig:false
  <div class="field"><label>COD collected (exact)</label><input id="pod-cod" type="number" value="${d.cod}"></div>
  <label>Receiver signature *</label><canvas class="sig" id="sigpad" width="640" height="150"></canvas>
  <p class="mut" id="sig-state">Draw signature above</p>
- <p style="display:flex;gap:10px"><button class="btn orange" onclick="doPOD('${ref}')">Mark Delivered</button><button class="btn ghost" onclick="closeModal()">Cancel</button></p>`);
+ <p style="display:flex;gap:10px"><button class="btn orange" onclick="doPOD('${ref}')">Mark Delivered</button><button class="btn ghost" onclick="closeModal()">Cancel</button></p>${docFoot()}`);
  setTimeout(()=>{initSig();const c=document.getElementById("sigpad");if(c)c.addEventListener("pointerdown",()=>POD.sig=true)},30)}
 function doPOD(ref){const d=DB.deliveries.find(x=>x.ref===ref);const missing=[];
  if(!$("#pod-name").value.trim())missing.push("receiver name");
@@ -423,9 +429,9 @@ function resetDemo(){localStorage.removeItem("cm-complete-v1");DB=seed();save();
 function pageMobile(){const app=S.mobileApp,tabs=app==="customer"?["Home","Book","Track","Pay","Profile"]:["Home","Jobs","Route","Earnings","Profile"];
  const scr=os=>`<div class="phone ${os==="ios"?"ios":""}"><div class="scr"><div class="notch"><i></i></div>
  <div class="apphead"><b>${app==="customer"?"🏢 Customer App":"🔧 Technician App"}</b><div style="font-size:12px;opacity:.85">${os==="ios"?"iOS":"Android"} • City Makers • OTP 1234 demo</div></div>
- <div class="appbody">${mobileBody(app,S.mobileTab)}</div>
+ <div class="appbody">${mobileBody(app,S.mobileTab)}</div><div class="app-brand">${posBrand("posbrand-app")}</div>
  <div class="tabbar">${tabs.map(tb=>`<button class="${S.mobileTab===tb?"on":""}" onclick="S.mobileTab='${tb}';render()">${tb}</button>`).join("")}</div></div></div>`;
- return `<div class="util util-login"><span>📱 Mobile App — Customer 16 + Technician 10 modules</span><span class="util-hide">Shared dataset with all portals</span></div>
+ return `<div class="util util-login"><span>📱 Mobile App — Customer 16 + Technician 10 modules</span>${posBrand("posbrand-util")}<span class="util-hide">Shared dataset with all portals</span></div>
  <div class="wrap mobile-wrap">
  <div class="mobile-toolbar">
  <button class="icon-btn" aria-label="Back to website" onclick="go('home')">←</button>
@@ -439,21 +445,21 @@ function pageMobile(){const app=S.mobileApp,tabs=app==="customer"?["Home","Book"
  <p class="mut">Guided flow: book in Customer App → job appears for Technician → completion gate → invoice → pay. GPS, Apple Pay, push and camera are simulated.</p>
  <div class="phones">${scr("android")}${scr("ios")}</div>
  <div class="rules"><b>All mobile modules:</b> ${PORTALS.mobile.modules.join(" • ")}</div>
- <p class="mut" style="text-align:center">Designed &amp; Developed by <b>PosDevix</b></p></div>
+ <div class="mobile-stage-brand">${posBrand("posbrand-stage")}</div></div>
  <nav class="bottomnav">${tabs.map(tb=>`<button class="${S.mobileTab===tb?"on":""}" onclick="S.mobileTab='${tb}';render()"><span class="bic">${{Home:"⌂",Book:"＋",Track:"◎",Pay:"💳",Profile:"👤",Jobs:"🔧",Route:"🗺",Earnings:"💰"}[tb]||"•"}</span><span class="blab">${tb}</span></button>`).join("")}</nav>`}
 function mobileBody(app,tab){
  if(app==="customer"){
   if(tab==="Book")return `<h3>Book a Service</h3>${SERVICES.slice(0,4).map(s=>`<div class="card" style="margin-bottom:10px"><b>${esc(s.name)}</b><div class="mut">from ${sar(s.price)}</div><button class="btn small orange" onclick="go('book')">Book</button></div>`).join("")}`;
   if(tab==="Track")return `<h3>Live Tracking (GPS simulated)</h3>${DB.tickets.slice(0,4).map(x=>`<div class="card" style="margin-bottom:10px"><b>${x.ref}</b><div>${esc(x.service)}</div>${badge(x.status)} <span class="mut">Tech: ${esc(x.tech)} • ETA 25 min</span></div>`).join("")}`;
   if(tab==="Pay")return `<h3>Invoices &amp; Pay</h3>${DB.invoices.map(i=>`<div class="card" style="margin-bottom:10px"><b>${i.ref}</b><div>${sar(i.total)} • Balance ${sar(i.total-i.paid)}</div>${badge(i.status)} ${i.total>i.paid?`<button class="btn small" onclick="payModal('${i.ref}')">Pay</button>`:""}</div>`).join("")}`;
-  if(tab==="Profile")return `<h3>Profile</h3><div class="card"><b>Riyadh Tower Co.</b><p class="mut">AMC Premium • Loyalty 1,250 pts<br>Sites: HQ Tower, Warehouse 4</p><button class="btn ghost small" onclick="openModule('customer','Dashboard')">Open Customer Portal</button></div>`;
+  if(tab==="Profile")return `<h3>Profile</h3><div class="card"><b>Riyadh Tower Co.</b><p class="mut">AMC Premium • Loyalty 1,250 pts<br>Sites: HQ Tower, Warehouse 4</p><button class="btn ghost small" onclick="openModule('customer','Dashboard')">Open Customer Portal</button><div class="app-profile-brand">${posBrand("posbrand-app")}</div></div>`;
   return `<img src="img/hotel.jpg" style="border-radius:16px;height:150px;width:100%;object-fit:cover"><h3>Welcome 👋</h3>
   <div class="grid g2" style="gap:10px">${[["Book","🧰 Book Service"],["Track","📍 Live Tracking"],["Pay","💳 Pay Invoice"],["Profile","⭐ Loyalty"]].map(x=>`<button class="card" onclick="S.mobileTab='${x[0]}';render()"><b>${x[1]}</b></button>`).join("")}</div>
   <div class="card" style="margin-top:12px"><b>Next AMC visit</b><p class="mut">PM visit scheduled — technician assigned automatically.</p></div>`}
  if(tab==="Jobs")return `<h3>My Jobs</h3>${DB.tickets.map(x=>`<div class="card" style="margin-bottom:10px"><b>${x.ref}</b><div>${esc(x.service)} — ${esc(x.customer)}</div>${badge(x.status)} <button class="btn small orange" onclick="openModule('technician','Job Detail & Execution')">Execute</button></div>`).join("")}`;
  if(tab==="Route")return `<h3>Route (GPS simulated)</h3>${DB.tickets.slice(0,4).map((x,i)=>`<div class="card" style="margin-bottom:10px"><b>Stop ${i+1}: ${esc(x.site)}</b><div class="mut">${x.ref} • ETA ${20+i*35} min</div></div>`).join("")}`;
  if(tab==="Earnings")return `<h3>Earnings</h3><div class="card"><b class="price">${sar(4850)}</b><p class="mut">Incentives + overtime this month (demo)</p></div>`;
- if(tab==="Profile")return `<h3>Profile</h3><div class="card"><b>Ahmed Alotaibi</b><p class="mut">VRF Specialist • ★ 4.9 • VAN-01</p><button class="btn ghost small" onclick="openModule('technician','Dashboard')">Open Technician Portal</button></div>`;
+ if(tab==="Profile")return `<h3>Profile</h3><div class="card"><b>Ahmed Alotaibi</b><p class="mut">VRF Specialist • ★ 4.9 • VAN-01</p><button class="btn ghost small" onclick="openModule('technician','Dashboard')">Open Technician Portal</button><div class="app-profile-brand">${posBrand("posbrand-app")}</div></div>`;
  return `<img src="img/technician.jpg" style="border-radius:16px;height:150px;width:100%;object-fit:cover"><h3>Today's Jobs</h3>
  ${DB.tickets.slice(0,3).map(x=>`<div class="card" style="margin-bottom:10px"><b>${x.ref}</b><div>${esc(x.service)}</div>${badge(x.status)} <span class="mut">SLA ${esc(x.sla)}</span></div>`).join("")}`}
 

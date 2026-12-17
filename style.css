@@ -352,3 +352,59 @@ td input[type=number]{width:82px!important}
 #toast-root{max-width:min(400px,calc(100vw - 28px))}
 .toast{font-size:14.5px;line-height:1.45}
 @media(max-width:820px){#toast-root{inset-inline:14px;max-width:none}}
+
+/* ===== PosDevix developer branding (original logo, ivory/gold) ===== */
+.posbrand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;background:#F8F5ED;border:1px solid rgba(200,164,77,.55);border-radius:14px;padding:6px 14px 6px 6px;box-shadow:0 6px 18px rgba(10,31,68,.12);max-width:100%}
+.posbrand img{width:44px;height:44px;object-fit:contain;border-radius:10px;background:#fff;flex:none}
+.posbrand-tx{display:flex;flex-direction:column;line-height:1.15;text-align:start;min-width:0}
+.posbrand-tx small{font-size:10.5px;font-weight:600;color:#6b5a2e;letter-spacing:.02em;white-space:nowrap}
+.posbrand-tx b{font-size:19px;font-weight:800;color:#1F4D3A;letter-spacing:.01em}
+.posbrand-tx .posbrand-sub{font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:#a07c2c}
+.posbrand:hover{border-color:#C8A44D}
+.posbrand-util{padding:3px 12px 3px 3px;border-radius:999px}
+.posbrand-util img{width:32px;height:32px;border-radius:50%}
+.posbrand-util .posbrand-tx small{display:none}
+.posbrand-util .posbrand-tx b{font-size:15px}
+.posbrand-util .posbrand-tx b::before{content:"by ";font-size:11px;font-weight:600;color:#6b5a2e}
+.posbrand-footer img{width:72px;height:72px;border-radius:16px}
+.posbrand-footer .posbrand-tx b{font-size:28px}
+.posbrand-footer .posbrand-tx small{font-size:12px}
+.posbrand-login img,.posbrand-stage img{width:64px;height:64px;border-radius:14px}
+.posbrand-login .posbrand-tx b,.posbrand-stage .posbrand-tx b{font-size:25px}
+.login-brand{display:flex;justify-content:center;margin-top:20px}
+.login-brand-foot{display:flex;justify-content:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.posbrand-drawer{width:100%}
+.posbrand-side{width:100%;margin-bottom:8px}
+.posbrand-side img{width:52px;height:52px}
+.sidefoot{display:flex;flex-direction:column;gap:4px}
+.um-brand{margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+.posbrand-menu{width:100%}
+.posbrand-card img{width:38px;height:38px}
+.posbrand-card .posbrand-tx b{font-size:16px}
+.launch-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}
+.empty-state{display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px;text-align:center}
+.doc-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px dashed rgba(200,164,77,.7);color:var(--mut);font-size:12.5px}
+.posbrand-doc img{width:48px;height:48px}
+.printdoc-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:14px;border-bottom:2px solid var(--navy);margin-bottom:14px}
+.printdoc-meta{display:flex;flex-direction:column;text-align:end}
+.printdoc-meta small{color:var(--mut)}
+.app-brand{display:flex;justify-content:center;padding:8px 10px;background:#F8F5ED;border-top:1px solid rgba(200,164,77,.45)}
+.posbrand-app{box-shadow:none;padding:3px 12px 3px 3px;border-radius:999px}
+.posbrand-app img{width:30px;height:30px;border-radius:50%}
+.posbrand-app .posbrand-tx b{font-size:14px}
+.posbrand-app .posbrand-tx small{font-size:9px}
+.posbrand-app .posbrand-sub{display:none}
+.app-profile-brand{display:flex;justify-content:center;margin-top:14px}
+.mobile-stage-brand{display:flex;justify-content:center;margin:26px 0 8px}
+.footer-brand p{margin-top:12px}
+@media(max-width:820px){
+ .posbrand-footer img{width:60px;height:60px}
+ .posbrand-footer .posbrand-tx b{font-size:24px}
+ .doc-foot{justify-content:center;text-align:center}
+}
+@media print{
+ .posbrand{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .doc-foot{border-top:1px solid #C8A44D}
+}
+footer.site .posbrand-tx b{color:#1F4D3A}
+@media(max-width:820px){.util-login .posbrand-util{display:none}}
