@@ -72,7 +72,7 @@ let S={view:"site",page:"home",role:null,user:null,module:"Dashboard",lang:"en",
 const T={en:{login:"Login",book:"Book a Service",track:"Track Ticket",services:"Services",home:"Home",search:"Search 240 modules…",signout:"Sign out",website:"Website",switch:"Switch Portal",launcher:"Module Launcher"},
 ar:{login:"تسجيل الدخول",book:"احجز خدمة",track:"تتبع الطلب",services:"الخدمات",home:"الرئيسية",search:"ابحث في ٢٤٠ وحدة…",signout:"تسجيل الخروج",website:"الموقع",switch:"تبديل البوابة",launcher:"مشغّل الوحدات"}};
 const t=k=>T[S.lang][k]||k;
-function toast(msg,kind=""){const r=$("#toast-root");while(r.children.length>=2)r.firstChild.remove();const d=document.createElement("div");d.className="toast "+kind;d.textContent=msg;$("#toast-root").appendChild(d);setTimeout(()=>d.remove(),4200)}
+function toast(msg,kind=""){const r=$("#toast-root");while(r.children.length>=2)r.firstChild.remove();const d=document.createElement("div");d.className="toast "+kind;d.textContent=msg;d.title="Dismiss";d.onclick=()=>d.remove();$("#toast-root").appendChild(d);setTimeout(()=>d.remove(),4200)}
 function logo(light){return `<div class="logo"><img class="mark-img" src="img/posdevix-logo.png" alt="PosDevix" width="256" height="256"><span>PosDevix<small>POS &amp; DIGITAL SOLUTIONS</small><span class="ar">حلول نقاط البيع والحلول الرقمية</span></span></div>`}
 function posBrand(cls=""){return `<a class="posbrand ${cls}" href="https://posdevix.com" target="_blank" rel="noopener" aria-label="Designed and Developed by PosDevix"><img src="img/posdevix-logo.png" alt="PosDevix" width="256" height="256"><span class="posbrand-tx"><small>Designed &amp; Developed by</small><b>PosDevix</b><small class="posbrand-sub">POS &amp; Digital Solutions</small></span></a>`}
 function badge(s){const k=/paid|delivered|cleared|approved|completed|won|active/i.test(s)?"ok":/reject|fail|overdue|critical/i.test(s)?"bad":/pending|partial|new|assigned|en route|working/i.test(s)?"warn":"";return `<span class="badge ${k}">${esc(s)}</span>`}
@@ -83,12 +83,12 @@ const PAGES=[["home","Home"],["services","Services"],["amc","AMC Plans"],["parts
 function go(page){S.view="site";S.page=page;S.drawer=false;document.body.classList.remove("drawer-open");render();window.scrollTo(0,0)}
 function toggleDrawer(open){S.drawer=open===undefined?!S.drawer:open;document.body.classList.toggle("drawer-open",S.drawer);render()}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(S.drawer)toggleDrawer(false);else if(S.menu){S.menu=false;render()}else if(S.side)toggleSide(false)}});
-function siteShell(inner){const bn=[["home","⌂","Home"],["services","❄","Services"],["book","＋","Book"],["track","◎","Track"]];
+function siteShell(inner){const bn=S.lang==="ar"?[["home","⌂","الرئيسية"],["services","❄","الخدمات"],["book","＋","احجز"],["track","◎","تتبع"]]:[["home","⌂","Home"],["services","❄","Services"],["book","＋","Book"],["track","◎","Track"]];
 return `
-<div class="util"><span>📞 +92 331 7732556</span><span>✉️ info@posdevix.com</span><span>Riyadh • Jeddah • Dammam</span>${posBrand("posbrand-util")}
+<div class="util"><span>📞 <span class="ltr">+92 331 7732556</span></span><span>✉️ <span class="ltr">info@posdevix.com</span></span><span>Riyadh • Jeddah • Dammam</span>${posBrand("posbrand-util")}
 <span><button class="chip" onclick="setLang('en')">EN</button> <button class="chip" onclick="setLang('ar')">العربية</button></span></div>
 <header class="site">${logo()}<nav class="main" aria-label="Main">${PAGES.map(([p,l])=>`<button class="${S.page===p?"on":""}" onclick="go('${p}')">${l}</button>`).join("")}</nav>
-<div class="head-actions"><button class="btn orange small head-login" onclick="showLogin()">${t("login")} 🔐</button>
+<div class="head-actions"><a class="btn ghost small head-call" href="tel:+923317732556">📞 <span class="ltr">+92 331 7732556</span></a><button class="btn orange small head-login" onclick="showLogin()">${t("login")} 🔐</button>
 <button class="burger" aria-label="Open menu" aria-expanded="${S.drawer}" onclick="toggleDrawer(true)"><span></span><span></span><span></span></button></div></header>
 <div class="drawer-backdrop ${S.drawer?"show":""}" onclick="toggleDrawer(false)"></div>
 <aside class="drawer ${S.drawer?"show":""}" aria-label="Menu">
@@ -96,17 +96,22 @@ return `
 <nav class="drawer-nav">${PAGES.map(([p,l])=>`<button class="${S.page===p?"on":""}" onclick="go('${p}')"><span>${l}</span><span class="chev">›</span></button>`).join("")}</nav>
 <button class="btn orange drawer-cta" onclick="go('book')">${t("book")} →</button>
 <div class="drawer-lang"><button class="chip ${S.lang==="en"?"on":""}" onclick="setLang('en')">EN</button><button class="chip ${S.lang==="ar"?"on":""}" onclick="setLang('ar')">العربية</button></div>
-<p class="drawer-foot">📞 +92 331 7732556<br>✉️ info@posdevix.com<br>Riyadh • Jeddah • Dammam</p>${posBrand("posbrand-drawer")}
+<p class="drawer-foot">📞 <span class="ltr">+92 331 7732556</span><br>✉️ <span class="ltr">info@posdevix.com</span><br>Riyadh • Jeddah • Dammam</p>${posBrand("posbrand-drawer")}
 </aside>
 ${inner}
 <nav class="site-bottomnav" aria-label="Quick">${bn.map(([p,ic,l])=>`<button class="${S.page===p?"on":""}" onclick="go('${p}')"><span class="bic">${ic}</span>${l}</button>`).join("")}
-<button onclick="showLogin()"><span class="bic">🔐</span>${t("login")}</button></nav>
+<button onclick="showLogin()"><span class="bic">🔐</span><span class="blab">${S.lang==="ar"?"دخول":t("login")}</span></button></nav>
 <footer class="site"><div>${logo()}<p>HVAC service, AMC and spare parts across Saudi Arabia.</p></div>
 <div><b>Company</b><p><a href="#" onclick="go('about');return false">About</a><br><a href="#" onclick="go('careers');return false">Careers</a><br><a href="#" onclick="go('blog');return false">Blog</a></p></div>
 <div><b>Support</b><p><a href="#" onclick="go('faq');return false">FAQ</a><br><a href="#" onclick="go('track');return false">Track Ticket</a><br><a href="#" onclick="go('contact');return false">Contact</a></p></div>
 <div class="footer-brand">${posBrand("posbrand-footer")}<p>Complete Platform • ${TOTAL_MODULES} modules<br>Demo prototype — integrations simulated.</p></div></footer>`}
-function hero(title,sub,img){return `<section class="hero"><img class="bg" src="${img}" alt=""><div class="in"><span class="chip">🇸🇦 Saudi Arabia • Riyadh / Jeddah / Dammam</span><h1>${title}</h1><p>${sub}</p>
-<p class="hero-ctas"><button class="btn orange" onclick="go('book')">${t("book")} →</button><button class="btn ghost" onclick="showLogin()">Open Portals Login</button></p></div></section>`}
+function hero(title,sub,img,mode){const ctas=mode==="book"
+?`<button class="btn orange" onclick="document.querySelector('.wrap form')?.scrollIntoView({behavior:'smooth',block:'start'})">Fill the booking form ↓</button><button class="btn ghost" onclick="go('track')">${t("track")}</button>`
+:mode==="track"
+?`<button class="btn orange" onclick="document.getElementById('tk-ref')?.focus();document.getElementById('tk-ref')?.scrollIntoView({behavior:'smooth',block:'center'})">Enter ticket reference ↓</button><button class="btn ghost" onclick="go('book')">${t("book")}</button>`
+:`<button class="btn orange" onclick="go('book')">${t("book")} →</button><button class="btn ghost" onclick="showLogin()">Open Portals Login</button>`;
+return `<section class="hero"><img class="bg" src="${img}" alt=""><div class="in"><span class="chip">🇸🇦 Saudi Arabia • Riyadh / Jeddah / Dammam</span><h1>${title}</h1><p>${sub}</p>
+<p class="hero-ctas">${ctas}</p></div></section>`}
 function svcCards(){return `<div class="grid g3">${SERVICES.map(s=>`<article class="card photo tilt"><img src="${s.img}" alt="${esc(s.name)}"><div class="pad"><h3>${esc(s.name)}</h3><div class="mut">${esc(s.ar)}</div><p class="mut">${esc(s.desc)}</p><p class="price">from ${sar(s.price)}</p><button class="btn small" onclick="go('book')">Book this service</button></div></article>`).join("")}</div>`}
 function pageHome(){return hero("Cooling Saudi Arabia, one building at a time.","HVAC repair, AMC contracts and genuine spare parts — book online, track your technician live, approve quotations and pay by Mada, bank or cash.","img/riyadh.jpg")+`
 <div class="wrap"><div class="kpis">
@@ -129,7 +134,7 @@ function pageSimple(){const p=S.page;
  ${DB.stock.map(x=>`<tr><td>${x.sku}</td><td>${esc(x.name)}</td><td>${sar(x.price*1.15)}</td><td>${x.onHand>10?badge("In stock"):badge("Low stock")}</td><td><button class="btn small" onclick="go('book')">Order</button></td></tr>`).join("")}</table></div></div>`;
  if(p==="projects")return hero("Projects","Showcase projects across malls, hotels, towers and warehouses.","img/mall.jpg")+`<div class="wrap"><div class="grid g3">
  ${[["img/mall.jpg","Al Noor Mall — Chiller Plant","2× 400TR chillers, BMS integration"],["img/hotel.jpg","Palm Hotel — AMC","340 rooms, 4h critical SLA"],["img/control.jpg","Riyadh Tower — Controls","BMS + energy monitoring"],["img/rooftop.jpg","Logistics Hub — Rooftop Units","48 package units"],["img/chiller.jpg","Hospital Wing — Cooling","Redundant chiller system"],["img/delivery.jpg","Parts Logistics","Same-day branch delivery"]].map(x=>`<article class="card photo tilt"><img src="${x[0]}" alt=""><div class="pad"><h3>${x[1]}</h3><p class="mut">${x[2]}</p></div></article>`).join("")}</div><p class="mut">Showcase copy for demo presentation.</p></div>`;
- if(p==="book")return hero("Book a Service","Tell us the problem — we create your ticket instantly and you can track it live.","img/technician.jpg")+`<div class="wrap"><form class="card" onsubmit="submitBooking(event)">
+ if(p==="book")return hero("Book a Service","Tell us the problem — we create your ticket instantly and you can track it live.","img/technician.jpg","book")+`<div class="wrap"><form class="card" onsubmit="submitBooking(event)">
  <div class="formgrid"><div class="field"><label>Your name / company *</label><input id="bk-name" required value="Riyadh Tower Co."></div>
  <div class="field"><label>Phone / WhatsApp *</label><input id="bk-phone" required value="+966 55 000 1234"></div>
  <div class="field"><label>Service *</label><select id="bk-service">${SERVICES.map(s=>`<option>${esc(s.name)}</option>`).join("")}</select></div>
@@ -138,8 +143,8 @@ function pageSimple(){const p=S.page;
  <div class="field"><label>Priority</label><select id="bk-pri"><option>Medium</option><option>High</option><option>Critical</option><option>Low</option></select></div></div>
  <div class="field"><label>Problem details</label><textarea id="bk-notes" rows="3">AC not cooling on floor 12.</textarea></div>
  <button class="btn orange">Confirm Booking →</button> <span class="mut">Creates a real ticket in this demo dataset, visible in every portal.</span></form></div>`;
- if(p==="track")return hero("Track Your Ticket","Enter your reference, e.g. PD-2026-00261.","img/control.jpg")+`<div class="wrap"><div class="card"><div class="formgrid"><div class="field"><label>Ticket reference</label><input id="tk-ref" value="PD-2026-00261"></div>
- <div class="field"><label>&nbsp;</label><button class="btn" onclick="trackTicket()">Track</button></div></div><div id="tk-out"></div></div></div>`;
+ if(p==="track")return hero("Track Your Ticket","Enter your reference, e.g. PD-2026-00261.","img/control.jpg","track")+`<div class="wrap"><div class="card"><div class="formgrid"><div class="field"><label>Ticket reference</label><input id="tk-ref" value="PD-2026-00261"></div>
+ <div class="field"><label class="spacer" aria-hidden="true">&nbsp;</label><button class="btn" onclick="trackTicket()">Track</button></div></div><div id="tk-out"></div></div></div>`;
  if(p==="about")return hero("About PosDevix","Premium software and digital solutions — HVAC, AMC and spare-parts platform demo — Riyadh, Jeddah, Dammam.","img/meeting.jpg")+`<div class="wrap"><div class="grid g2"><div class="card"><h3>Who we are</h3><p class="mut">Technicians, storekeepers, drivers, sales and finance run on one platform: booking → dispatch → job execution with checklist, photo and signature → ZATCA invoice (simulated) → Mada/bank/cash payment → receipt.</p></div>
  <div class="card photo"><img src="img/meeting.jpg" alt=""><div class="pad"><h3>One team, one system</h3><p class="mut">${TOTAL_MODULES} modules across website, 8 portals and mobile app.</p></div></div></div></div>`;
  if(p==="reviews")return hero("Customer Reviews","What facility managers say about PosDevix.","img/hotel.jpg")+`<div class="wrap"><div class="grid g3">
@@ -149,7 +154,7 @@ function pageSimple(){const p=S.page;
  if(p==="careers")return hero("Careers","Join technicians, drivers, storekeepers and sales across three branches.","img/meeting.jpg")+`<div class="wrap"><div class="grid g3">
  ${["HVAC Technician — Riyadh","Storekeeper — Jeddah","Sales Executive — Dammam"].map(x=>`<div class="card"><h3>${x}</h3><p class="mut">Full-time • Saudi Arabia</p><button class="btn small" onclick="toast('Application noted (demo)','ok')">Apply</button></div>`).join("")}</div></div>`;
  if(p==="faq")return hero("FAQ","Answers before you book.","img/control.jpg")+`<div class="wrap">${[["How fast is emergency response?","Critical SLA target is 4 hours for AMC Premium; standard jobs are scheduled by priority."],["Which payments do you accept?","Mada, HyperPay, Stripe, Apple Pay, bank transfer and cash (simulated in this demo)."],["Do you issue ZATCA invoices?","Invoices carry UUID/QR in the ZATCA Phase 2 flow (simulated here; production needs a real CSID)."],["What is the demo login?","Pick any role and user, OTP 1234."]].map(x=>`<div class="card" style="margin-bottom:14px"><h3>${x[0]}</h3><p class="mut">${x[1]}</p></div>`).join("")}</div>`;
- if(p==="contact")return hero("Contact","Riyadh HQ • Jeddah • Dammam — +92 331 7732556 • info@posdevix.com","img/riyadh.jpg")+`<div class="wrap"><form class="card" onsubmit="event.preventDefault();toast('Message sent (demo)','ok')"><div class="formgrid"><div class="field"><label>Name</label><input required></div><div class="field"><label>Phone</label><input required></div></div><div class="field"><label>Message</label><textarea rows="4" required></textarea></div><button class="btn orange">Send Message</button></form></div>`;
+ if(p==="contact")return hero("Contact","Riyadh HQ • Jeddah • Dammam — <span class=\"ltr\">+92 331 7732556</span> • <span class=\"ltr\">info@posdevix.com</span>","img/riyadh.jpg")+`<div class="wrap"><form class="card" onsubmit="event.preventDefault();toast('Message sent (demo)','ok')"><div class="formgrid"><div class="field"><label>Name</label><input required></div><div class="field"><label>Phone</label><input required></div></div><div class="field"><label>Message</label><textarea rows="4" required></textarea></div><button class="btn orange">Send Message</button></form></div>`;
  return pageHome()}
 function calcAMC(){const u=+$("#amc-units").value||0,r=+$("#amc-plan").value;const net=u*r;$("#amc-out").textContent=`${sar(net)} + VAT ${sar(net*VAT)} = ${sar(net*1.15)} / year`}
 function submitBooking(e){e.preventDefault();const ref="PD-2026-"+String(++DB.seq.ticket).padStart(5,"0");
@@ -167,12 +172,12 @@ function pageLogin(){const r=S.loginRole,p=PORTALS[r];return `
 <div class="util util-login"><span class="util-hide">🔐 One login for every portal</span>${posBrand("posbrand-util")}<span>Demo OTP: <b>1234</b></span><span><button class="chip" onclick="setLang('en')">EN</button> <button class="chip" onclick="setLang('ar')">العربية</button></span></div>
 <div class="wrap"><button class="btn ghost small" onclick="go('home')">← ${t("website")}</button>
 <div class="login-brand">${posBrand("posbrand-login")}</div><h2 class="sec" style="margin-top:18px">Login — اختر البوابة</h2><p class="mut">Pick a role, pick a user, enter OTP <b>1234</b>. ${TOTAL_MODULES} modules behind one login.</p>
-<div class="rolegrid">${Object.entries(PORTALS).map(([k,v])=>`<button class="rolecard ${k===r?"on":""}" onclick="S.loginRole='${k}';render()"><span class="ic">${v.icon}</span><b>${v.label}</b><span class="mut">${v.ar} • ${v.modules.length} modules</span></button>`).join("")}</div>
+<div class="rolegrid">${Object.entries(PORTALS).map(([k,v])=>`<button class="rolecard ${k===r?"on":""}" onclick="S.loginRole='${k}';render()"><span class="ic">${v.icon}</span><b>${v.label}</b><span class="mut">${v.modules.length} modules • <span dir="rtl">${v.ar}</span></span></button>`).join("")}</div>
 <form class="card" style="margin-top:22px" onsubmit="doLogin(event)"><h3>${p.icon} ${p.label} — ${p.modules.length} modules</h3>
 <div class="formgrid"><div class="field"><label>User</label><select id="li-user">${p.users.map(u=>`<option>${esc(u)}</option>`).join("")}</select></div>
 <div class="field"><label>OTP (demo: 1234)</label><input id="li-otp" inputmode="numeric" placeholder="1234" value="1234"></div>
 <div class="field"><label>Branch</label><select id="li-branch"><option>Riyadh</option><option>Jeddah</option><option>Dammam</option><option>All Branches</option></select></div>
-<div class="field"><label>&nbsp;</label><button class="btn orange" style="width:100%">Login to ${p.label} →</button></div></div>
+<div class="field"><label class="spacer" aria-hidden="true">&nbsp;</label><button class="btn orange" style="width:100%">Login to ${p.label} →</button></div></div>
 <p class="mut">Quick demo accounts: every role above, OTP 1234. Simulations labelled — production needs real auth.</p><div class="login-brand-foot">${posBrand("posbrand-card")}</div></form></div>`}
 function doLogin(e){e.preventDefault();if($("#li-otp").value.trim()!=="1234"){toast("❌ Wrong OTP — demo OTP is 1234","bad");return}
  S.role=S.loginRole;S.user=$("#li-user").value;S.branch=$("#li-branch").value;S.view="portal";
@@ -184,8 +189,8 @@ function openModule(role,mod){S.role=role;if(!S.user||!PORTALS[role].users.inclu
 function toggleMenu(){S.menu=!S.menu;render()}
 function toggleSide(open){S.side=open===undefined?!S.side:open;document.body.classList.toggle("drawer-open",S.side);render()}
 function navModule(m){S.module=m;S.side=false;S.menu=false;document.body.classList.remove("drawer-open");render();window.scrollTo(0,0)}
-const NAVICON={"Dashboard":"⌂","Book Service":"＋","My Requests":"🧾","Live Tracking":"◎","Quotations":"📄","Invoices":"🧾","Tickets":"🎫","Dispatch Board":"🗺","SLA Management":"⏱","My Jobs":"🔧","Job Detail & Execution":"🔧","Checklist & Service Report":"✅","My Deliveries":"🚚","Delivery Detail & Execution":"🚚","Proof of Delivery":"✍","Leads Pipeline":"🎯","Inventory / Stock on Hand":"📦","Stock Issues":"📤","Approvals":"✔","Journal Entries":"📒"};
-const NAVLABEL={"Dashboard":"Home","Book Service":"Book","My Requests":"Requests","Live Tracking":"Tracking","Job Detail & Execution":"Job","Checklist & Service Report":"Checklist","Delivery Detail & Execution":"Delivery","Proof of Delivery":"POD","Leads Pipeline":"Leads","Inventory / Stock on Hand":"Inventory","SLA Management":"SLA","Dispatch Board":"Dispatch","Journal Entries":"Journals"};
+const NAVICON={"Dashboard":"⌂","Book Service":"＋","My Requests":"🧾","Live Tracking":"◎","Quotations":"📄","Invoices":"🧾","Tickets":"🎫","Dispatch Board":"🗺","SLA Management":"⏱","My Jobs":"🔧","Job Detail & Execution":"🔧","Checklist & Service Report":"✅","My Deliveries":"🚚","Delivery Detail & Execution":"🚚","Proof of Delivery":"✍","Leads Pipeline":"🎯","Inventory / Stock on Hand":"📦","Stock Issues":"📤","Approvals":"✔","Journal Entries":"📒","Live Map":"🗺","ZATCA Phase 2 Register":"🧾","Payments & Collections":"💳","CRM / Customers":"👥","Products & Spare Parts":"🧩","Warehouses & Bins":"🏭"};
+const NAVLABEL={"Dashboard":"Home","Book Service":"Book","My Requests":"Requests","Live Tracking":"Tracking","Job Detail & Execution":"Job","Checklist & Service Report":"Checklist","Delivery Detail & Execution":"Delivery","Proof of Delivery":"POD","Leads Pipeline":"Leads","Inventory / Stock on Hand":"Inventory","SLA Management":"SLA","Dispatch Board":"Dispatch","Journal Entries":"Journals","Live Map":"Map","My Jobs":"Jobs","My Deliveries":"Deliveries","ZATCA Phase 2 Register":"ZATCA","Payments & Collections":"Payments","CRM / Customers":"CRM","Products & Spare Parts":"Products","Warehouses & Bins":"Warehouses"};
 function bottomNav(p){return `<nav class="bottomnav" aria-label="Portal quick navigation">${p.modules.slice(0,4).map(m=>`<button class="${m===S.module?"on":""}" onclick="navModule('${esc(m).replace(/'/g,"\\'")}')"><span class="bic">${NAVICON[m]||"•"}</span><span class="blab">${esc(NAVLABEL[m]||m.split(" ")[0])}</span></button>`).join("")}
  <button onclick="openLauncher()"><span class="bic">🔎</span><span class="blab">All ${TOTAL_MODULES}</span></button></nav>`}
 function userMenu(p){if(!S.menu)return "";
@@ -201,13 +206,14 @@ function userMenu(p){if(!S.menu)return "";
 
 /* ---------- LAUNCHER / MODAL ---------- */
 function openLauncher(){const items=Object.entries(PORTALS).flatMap(([k,p])=>p.modules.map(m=>({k,p:p.label,m})));
- $("#modal-root").innerHTML=`<div class="launch" onclick="if(event.target===this)closeModal()"><div class="box">
- <h3 style="margin-top:0">🔎 ${t("launcher")} — ${TOTAL_MODULES} modules</h3>
+ $("#modal-root").innerHTML=imgFix(`<div class="launch" onclick="if(event.target===this)closeModal()"><div class="box">
+ <div class="launch-head"><h3>🔎 ${t("launcher")} — ${TOTAL_MODULES} modules</h3><button class="drawer-x" aria-label="Close launcher" onclick="closeModal()">✕</button></div>
  <input id="lc-q" placeholder="${t("search")}" oninput="filterLauncher(this.value)">
  <div id="lc-list">${items.map(x=>`<button class="item" data-s="${esc((x.p+" "+x.m).toLowerCase())}" onclick="openModule('${x.k}','${esc(x.m).replace(/'/g,"\\'")}')"><span>${esc(x.m)}</span><span class="badge">${esc(x.p)}</span></button>`).join("")}</div>
- <div class="launch-foot"><button class="btn ghost" onclick="closeModal()">Close</button>${posBrand("posbrand-card")}</div></div></div>`;setTimeout(()=>$("#lc-q")?.focus(),60)}
+ <div class="launch-foot"><button class="btn ghost" onclick="closeModal()">Close</button>${posBrand("posbrand-card")}</div></div></div>`);setTimeout(()=>$("#lc-q")?.focus(),60)}
 function filterLauncher(q){q=q.toLowerCase();$$("#lc-list .item").forEach(el=>el.style.display=el.dataset.s.includes(q)?"flex":"none")}
-function modal(html){$("#modal-root").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="box">${html}</div></div>`}
+function imgFix(html){if(window.CM_IMAGES)for(const k in window.CM_IMAGES)html=html.split(k).join(window.CM_IMAGES[k]);return html}
+function modal(html){html=imgFix(html);$("#modal-root").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="box"><button class="drawer-x modal-x" aria-label="Close dialog" onclick="closeModal()">✕</button>${html}</div></div>`}
 function closeModal(){$("#modal-root").innerHTML=""}
 
 /* ---------- PORTAL SHELL ---------- */
@@ -262,7 +268,7 @@ function moduleBody(role,mod){
    +`<div class="card"><h3>Create quotation</h3><div class="formgrid"><div class="field"><label>Customer</label><input id="q-cust" value="Al Noor Mall"></div>
    <div class="field"><label>Net amount (SAR)</label><input id="q-net" type="number" value="4000"></div>
    <div class="field"><label>Discount %</label><input id="q-disc" type="number" value="15"></div>
-   <div class="field"><label>&nbsp;</label><button class="btn orange" onclick="createQuote()">Create &amp; Send</button></div></div>
+   <div class="field"><label class="spacer" aria-hidden="true">&nbsp;</label><button class="btn orange" onclick="createQuote()">Create &amp; Send</button></div></div>
    <p class="mut">Try discount 15% — it must escalate to Manager. Discount ≤10% sends normally.</p></div>`;
  if(/Inventory|Stock|Van Stock|Products|Spare Parts|Low Stock|Barcode|Warehouses|Material Requests|Returns|Purchase|Suppliers|Serial/.test(mod))
    return head+tbl(["SKU","Part","Price","On hand","Van qty","Status","Issue qty",""],DB.stock.map(x=>`<tr><td>${x.sku}</td><td>${esc(x.name)}</td><td>${sar(x.price)}</td><td>${x.onHand}</td><td>${x.van}</td><td>${x.onHand<=10?badge("Low stock"):badge("In stock")}</td>
@@ -317,7 +323,7 @@ function pagePortal(){const p=PORTALS[S.role];
  <button class="btn ghost small top-launcher" onclick="openLauncher()">🔎 <span class="top-launcher-lab">${TOTAL_MODULES} modules</span></button>
  <button class="avatar-btn" aria-label="Account menu" aria-expanded="${S.menu}" onclick="toggleMenu()"><span class="avatar">${initials}</span><span class="avatar-name">${esc((S.user||"").split(" —")[0])}</span><span class="chev">▾</span></button>
  ${userMenu(p)}</div>
- <div class="content"><div class="banner"><img src="${p.img}" alt=""><div class="ov"><span class="chip">${p.ar}</span><h2>${esc(S.module)}</h2><div>${p.label} • ${esc(S.branch)} branch • shared live dataset</div></div></div>
+ <div class="content"><div class="banner"><img src="${p.img}" alt=""><div class="ov"><span class="chip">${p.ar}</span><h2>${esc(S.module)}</h2><div>${p.label} • ${esc(S.branch)} branch</div></div></div>
  ${moduleBody(S.role,S.module)}</div></div></div>
  ${bottomNav(p)}`}
 
@@ -430,14 +436,14 @@ function pageMobile(){const app=S.mobileApp,tabs=app==="customer"?["Home","Book"
  const scr=os=>`<div class="phone ${os==="ios"?"ios":""}"><div class="scr"><div class="notch"><i></i></div>
  <div class="apphead"><b>${app==="customer"?"🏢 Customer App":"🔧 Technician App"}</b><div style="font-size:12px;opacity:.85">${os==="ios"?"iOS":"Android"} • PosDevix • OTP 1234 demo</div></div>
  <div class="appbody">${mobileBody(app,S.mobileTab)}</div><div class="app-brand">${posBrand("posbrand-app")}</div>
- <div class="tabbar">${tabs.map(tb=>`<button class="${S.mobileTab===tb?"on":""}" onclick="S.mobileTab='${tb}';render()">${tb}</button>`).join("")}</div></div></div>`;
+ <div class="tabbar">${tabs.map(tb=>`<button class="${S.mobileTab===tb?"on":""}" onclick="S.mobileTab='${tb}';render()"><span class="bic">${{Home:"⌂",Book:"＋",Track:"◎",Pay:"💳",Profile:"👤",Jobs:"🔧",Route:"🗺",Earnings:"💰"}[tb]||"•"}</span>${tb}</button>`).join("")}</div></div></div>`;
  return `<div class="util util-login"><span>📱 Mobile App — Customer 16 + Technician 10 modules</span>${posBrand("posbrand-util")}<span class="util-hide">Shared dataset with all portals</span></div>
  <div class="wrap mobile-wrap">
  <div class="mobile-toolbar">
  <button class="icon-btn" aria-label="Back to website" onclick="go('home')">←</button>
  <div class="segmented" role="tablist">
- <button class="${app==="customer"?"on":""}" onclick="S.mobileApp='customer';S.mobileTab='Home';render()">🏢 Customer</button>
- <button class="${app==="technician"?"on":""}" onclick="S.mobileApp='technician';S.mobileTab='Home';render()">🔧 Technician</button></div>
+ <button class="${app==="customer"?"on":""}" onclick="S.mobileApp='customer';S.mobileTab='Home';render()"><span class="seg-ic">🏢</span> Customer</button>
+ <button class="${app==="technician"?"on":""}" onclick="S.mobileApp='technician';S.mobileTab='Home';render()"><span class="seg-ic">🔧</span> Technician</button></div>
  <button class="icon-btn" aria-label="All modules" onclick="openLauncher()">🔎</button>
  <button class="icon-btn lang-btn" aria-label="Language" onclick="setLang(S.lang==='ar'?'en':'ar')">${S.lang==="ar"?"EN":"ع"}</button>
  <button class="icon-btn danger-icon" aria-label="${t("signout")}" onclick="signOut()">⏻</button></div>
@@ -468,8 +474,9 @@ function render(){const app=$("#app");let html;
  if(S.view==="login")html=pageLogin();
  else if(S.view==="portal")html=pagePortal();
  else html=siteShell(pageSimple());
- if(window.CM_IMAGES)for(const k in window.CM_IMAGES)html=html.split(k).join(window.CM_IMAGES[k]);
+ html=imgFix(html);
  app.innerHTML=html;
+ const fav=document.querySelector('link[rel="icon"]');if(fav&&!fav.dataset.done){fav.dataset.done="1";fav.href=(window.CM_IMAGES&&window.CM_IMAGES["img/posdevix-logo.png"])||"img/posdevix-logo.png"}
  $$("script").forEach(()=>{}); // inline init scripts run on insert in most browsers; also init signature directly:
  if(document.getElementById("sigpad")&&S.view==="portal")initSig();
 }
