@@ -1,4 +1,4 @@
-# City Makers — Complete Platform (Deployable ZIP)
+# PosDevix — Complete Platform (Deployable ZIP)
 
 One combined application: **public Website + one login → Customer, Admin, Manager,
 Accountant, Salesman, Storekeeper, Technician and Driver portals + Mobile App

@@ -1,4 +1,4 @@
-# City Makers Complete Platform — Module List (240 modules)
+# PosDevix Complete Platform — Module List (240 modules)
 
 ## Customer Portal (22)
 1. Dashboard

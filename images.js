@@ -3,3 +3,5 @@ window.CM_IMAGES={"img/chiller.jpg": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQA
 (function(){function fix(root){(root.querySelectorAll?root.querySelectorAll('img[src^="img/"]'):[]).forEach(function(im){var k=im.getAttribute('src');if(window.CM_IMAGES[k])im.src=window.CM_IMAGES[k];});}
 new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.tagName==='IMG')fix(n.parentNode||document);else fix(n);}});});}).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener('DOMContentLoaded',function(){fix(document);});})();
+
+(function(){var l=document.querySelector('link[rel="icon"]');if(l&&window.CM_IMAGES["img/posdevix-logo.png"])l.href=window.CM_IMAGES["img/posdevix-logo.png"];})();

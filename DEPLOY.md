@@ -5,7 +5,7 @@ Static site — no build step, no database server. Deploy only with the owner's 
 ## Option A — Hostinger (e.g. demo subdomain)
 1. hPanel → Domains → create subdomain, e.g. `demo.yourdomain.com`.
 2. File Manager → open the subdomain folder (`public_html/demo` or similar).
-3. Upload `City-Makers-Complete-Platform.zip`, extract it there.
+3. Upload `PosDevix-Complete-Platform.zip`, extract it there.
 4. Make sure `index.html` sits in the subdomain root (move files up one level if needed).
 5. Enable free SSL (hPanel → SSL) and open https://demo.yourdomain.com
 

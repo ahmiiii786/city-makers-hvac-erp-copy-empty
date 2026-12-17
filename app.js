@@ -1,5 +1,5 @@
 "use strict";
-/* City Makers Complete Platform — standalone deployable prototype.
+/* PosDevix Complete Platform — standalone deployable prototype.
    Plain HTML/CSS/JS, no build step. Shared dataset in LocalStorage.
    Simulations labelled: ZATCA, Mada/HyperPay/Stripe/Apple Pay, WhatsApp, GPS, OTP.
    Designed & Developed by PosDevix. */
@@ -42,9 +42,9 @@ const PARTS=[
 function seed(){return {
  seq:{ticket:264,invoice:158,receipt:482,quote:94,approval:42,issue:113,delivery:77},
  tickets:[
-  {ref:"CM-2026-00261",customer:"Riyadh Tower Co.",service:"AC Repair & Maintenance",site:"King Fahd Rd, Riyadh",priority:"Critical",status:"Working",tech:"Ahmed Alotaibi",sla:"1h 09m",amount:850},
-  {ref:"CM-2026-00262",customer:"Al Noor Mall",service:"Chiller Services",site:"Olaya, Riyadh",priority:"High",status:"Assigned",tech:"Khalid Mansour",sla:"7h 40m",amount:4200},
-  {ref:"CM-2026-00263",customer:"Palm Hotel Group",service:"AMC Contracts",site:"Corniche, Jeddah",priority:"Medium",status:"New",tech:"—",sla:"31h",amount:12000}],
+  {ref:"PD-2026-00261",customer:"Riyadh Tower Co.",service:"AC Repair & Maintenance",site:"King Fahd Rd, Riyadh",priority:"Critical",status:"Working",tech:"Ahmed Alotaibi",sla:"1h 09m",amount:850},
+  {ref:"PD-2026-00262",customer:"Al Noor Mall",service:"Chiller Services",site:"Olaya, Riyadh",priority:"High",status:"Assigned",tech:"Khalid Mansour",sla:"7h 40m",amount:4200},
+  {ref:"PD-2026-00263",customer:"Palm Hotel Group",service:"AMC Contracts",site:"Corniche, Jeddah",priority:"Medium",status:"New",tech:"—",sla:"31h",amount:12000}],
  invoices:[
   {ref:"INV-2026-00158",customer:"Riyadh Tower Co.",net:850,vat:127.5,total:977.5,paid:500,status:"Partially Paid",zatca:"Cleared (simulated)"},
   {ref:"INV-2026-00157",customer:"Al Noor Mall",net:4200,vat:630,total:4830,paid:4830,status:"Paid",zatca:"Cleared (simulated)"},
@@ -59,12 +59,12 @@ function seed(){return {
   {ref:"DLV-2026-00076",customer:"Palm Hotel Group",items:"FLT-HEPA x4, VLV-3W x2",cod:4850,status:"En route",driver:"Omar Alharbi"},
   {ref:"DLV-2026-00075",customer:"Sahara Offices",items:"GAS-410A x2",cod:0,status:"Delivered",driver:"Omar Alharbi"}],
  leads:[{ref:"LD-2026-00125",name:"New Tower Project",value:180000,stage:"Qualified",quote:""},{ref:"LD-2026-00124",name:"Mall AMC Renewal",value:95000,stage:"Quoted",quote:"QT-2026-00093"}],
- notifications:[{text:"SLA warning: CM-2026-00261 due in 1h 09m",at:"Today"},{text:"Payment received SAR 500 (Mada simulated)",at:"Today"}],
+ notifications:[{text:"SLA warning: PD-2026-00261 due in 1h 09m",at:"Today"},{text:"Payment received SAR 500 (Mada simulated)",at:"Today"}],
  audit:[{text:"Seed demo dataset loaded",at:new Date().toLocaleString()}]
 }}
 let DB;
-try{DB=JSON.parse(localStorage.getItem("cm-complete-v1"))||seed()}catch(e){DB=seed()}
-function save(){try{localStorage.setItem("cm-complete-v1",JSON.stringify(DB))}catch(e){}}
+try{DB=JSON.parse(localStorage.getItem("posdevix-complete-v2"))||seed()}catch(e){DB=seed()}
+function save(){try{localStorage.setItem("posdevix-complete-v2",JSON.stringify(DB))}catch(e){}}
 function audit(text){DB.audit.unshift({text,at:new Date().toLocaleString()});save()}
 function notify(text){DB.notifications.unshift({text,at:"Just now"});save()}
 
@@ -73,7 +73,7 @@ const T={en:{login:"Login",book:"Book a Service",track:"Track Ticket",services:"
 ar:{login:"تسجيل الدخول",book:"احجز خدمة",track:"تتبع الطلب",services:"الخدمات",home:"الرئيسية",search:"ابحث في ٢٤٠ وحدة…",signout:"تسجيل الخروج",website:"الموقع",switch:"تبديل البوابة",launcher:"مشغّل الوحدات"}};
 const t=k=>T[S.lang][k]||k;
 function toast(msg,kind=""){const r=$("#toast-root");while(r.children.length>=2)r.firstChild.remove();const d=document.createElement("div");d.className="toast "+kind;d.textContent=msg;$("#toast-root").appendChild(d);setTimeout(()=>d.remove(),4200)}
-function logo(light){return `<div class="logo"><span class="mark"><svg width="28" height="28" viewBox="0 0 64 64"><path d="M12 50V28l12-10v32M28 50V16l14 10v24M46 50V32l8 6v12" stroke="#fff" stroke-width="5" fill="none"/><circle cx="48" cy="14" r="7" fill="#FF7A1A"/></svg></span><span>CITY MAKERS<small>HVAC • AMC • SPARE PARTS</small><span class="ar">صنّاع المدينة</span></span></div>`}
+function logo(light){return `<div class="logo"><img class="mark-img" src="img/posdevix-logo.png" alt="PosDevix" width="256" height="256"><span>PosDevix<small>POS &amp; DIGITAL SOLUTIONS</small><span class="ar">حلول نقاط البيع والحلول الرقمية</span></span></div>`}
 function posBrand(cls=""){return `<a class="posbrand ${cls}" href="https://posdevix.com" target="_blank" rel="noopener" aria-label="Designed and Developed by PosDevix"><img src="img/posdevix-logo.png" alt="PosDevix" width="256" height="256"><span class="posbrand-tx"><small>Designed &amp; Developed by</small><b>PosDevix</b><small class="posbrand-sub">POS &amp; Digital Solutions</small></span></a>`}
 function badge(s){const k=/paid|delivered|cleared|approved|completed|won|active/i.test(s)?"ok":/reject|fail|overdue|critical/i.test(s)?"bad":/pending|partial|new|assigned|en route|working/i.test(s)?"warn":"";return `<span class="badge ${k}">${esc(s)}</span>`}
 function setLang(l){S.lang=l;document.documentElement.lang=l==="ar"?"ar":"en";document.documentElement.dir=l==="ar"?"rtl":"ltr";render()}
@@ -85,7 +85,7 @@ function toggleDrawer(open){S.drawer=open===undefined?!S.drawer:open;document.bo
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(S.drawer)toggleDrawer(false);else if(S.menu){S.menu=false;render()}else if(S.side)toggleSide(false)}});
 function siteShell(inner){const bn=[["home","⌂","Home"],["services","❄","Services"],["book","＋","Book"],["track","◎","Track"]];
 return `
-<div class="util"><span>📞 +966 11 234 5678</span><span>✉️ info@citymakers.co</span><span>Riyadh • Jeddah • Dammam</span>${posBrand("posbrand-util")}
+<div class="util"><span>📞 +92 331 7732556</span><span>✉️ info@posdevix.com</span><span>Riyadh • Jeddah • Dammam</span>${posBrand("posbrand-util")}
 <span><button class="chip" onclick="setLang('en')">EN</button> <button class="chip" onclick="setLang('ar')">العربية</button></span></div>
 <header class="site">${logo()}<nav class="main" aria-label="Main">${PAGES.map(([p,l])=>`<button class="${S.page===p?"on":""}" onclick="go('${p}')">${l}</button>`).join("")}</nav>
 <div class="head-actions"><button class="btn orange small head-login" onclick="showLogin()">${t("login")} 🔐</button>
@@ -96,7 +96,7 @@ return `
 <nav class="drawer-nav">${PAGES.map(([p,l])=>`<button class="${S.page===p?"on":""}" onclick="go('${p}')"><span>${l}</span><span class="chev">›</span></button>`).join("")}</nav>
 <button class="btn orange drawer-cta" onclick="go('book')">${t("book")} →</button>
 <div class="drawer-lang"><button class="chip ${S.lang==="en"?"on":""}" onclick="setLang('en')">EN</button><button class="chip ${S.lang==="ar"?"on":""}" onclick="setLang('ar')">العربية</button></div>
-<p class="drawer-foot">📞 +966 11 234 5678<br>✉️ info@citymakers.co<br>Riyadh • Jeddah • Dammam</p>${posBrand("posbrand-drawer")}
+<p class="drawer-foot">📞 +92 331 7732556<br>✉️ info@posdevix.com<br>Riyadh • Jeddah • Dammam</p>${posBrand("posbrand-drawer")}
 </aside>
 ${inner}
 <nav class="site-bottomnav" aria-label="Quick">${bn.map(([p,ic,l])=>`<button class="${S.page===p?"on":""}" onclick="go('${p}')"><span class="bic">${ic}</span>${l}</button>`).join("")}
@@ -138,28 +138,28 @@ function pageSimple(){const p=S.page;
  <div class="field"><label>Priority</label><select id="bk-pri"><option>Medium</option><option>High</option><option>Critical</option><option>Low</option></select></div></div>
  <div class="field"><label>Problem details</label><textarea id="bk-notes" rows="3">AC not cooling on floor 12.</textarea></div>
  <button class="btn orange">Confirm Booking →</button> <span class="mut">Creates a real ticket in this demo dataset, visible in every portal.</span></form></div>`;
- if(p==="track")return hero("Track Your Ticket","Enter your reference, e.g. CM-2026-00261.","img/control.jpg")+`<div class="wrap"><div class="card"><div class="formgrid"><div class="field"><label>Ticket reference</label><input id="tk-ref" value="CM-2026-00261"></div>
+ if(p==="track")return hero("Track Your Ticket","Enter your reference, e.g. PD-2026-00261.","img/control.jpg")+`<div class="wrap"><div class="card"><div class="formgrid"><div class="field"><label>Ticket reference</label><input id="tk-ref" value="PD-2026-00261"></div>
  <div class="field"><label>&nbsp;</label><button class="btn" onclick="trackTicket()">Track</button></div></div><div id="tk-out"></div></div></div>`;
- if(p==="about")return hero("About City Makers","Saudi HVAC service, AMC and spare-parts company — Riyadh, Jeddah, Dammam.","img/meeting.jpg")+`<div class="wrap"><div class="grid g2"><div class="card"><h3>Who we are</h3><p class="mut">Technicians, storekeepers, drivers, sales and finance run on one platform: booking → dispatch → job execution with checklist, photo and signature → ZATCA invoice (simulated) → Mada/bank/cash payment → receipt.</p></div>
+ if(p==="about")return hero("About PosDevix","Premium software and digital solutions — HVAC, AMC and spare-parts platform demo — Riyadh, Jeddah, Dammam.","img/meeting.jpg")+`<div class="wrap"><div class="grid g2"><div class="card"><h3>Who we are</h3><p class="mut">Technicians, storekeepers, drivers, sales and finance run on one platform: booking → dispatch → job execution with checklist, photo and signature → ZATCA invoice (simulated) → Mada/bank/cash payment → receipt.</p></div>
  <div class="card photo"><img src="img/meeting.jpg" alt=""><div class="pad"><h3>One team, one system</h3><p class="mut">${TOTAL_MODULES} modules across website, 8 portals and mobile app.</p></div></div></div></div>`;
- if(p==="reviews")return hero("Customer Reviews","What facility managers say about City Makers.","img/hotel.jpg")+`<div class="wrap"><div class="grid g3">
+ if(p==="reviews")return hero("Customer Reviews","What facility managers say about PosDevix.","img/hotel.jpg")+`<div class="wrap"><div class="grid g3">
  ${[["★★★★★","Technician arrived in 2 hours, job tracked live.","Facility Manager, Riyadh Tower"],["★★★★★","AMC PM visits never missed a month.","Hotel Chief Engineer"],["★★★★☆","Parts delivered same day to Jeddah site.","Mall Operations"]].map(x=>`<div class="card"><h3>${x[0]}</h3><p>“${x[1]}”</p><p class="mut">${x[2]}</p></div>`).join("")}</div><p class="mut">Showcase reviews for demo presentation.</p></div>`;
  if(p==="blog")return hero("Blog & Guides","HVAC tips for Saudi facility managers.","img/rooftop.jpg")+`<div class="wrap"><div class="grid g3">
- ${[["img/rooftop.jpg","Summer readiness checklist"],["img/chiller.jpg","Chiller efficiency basics"],["img/control.jpg","BMS alarms that matter"],["img/technician.jpg","AMC vs break-fix costs"],["img/warehouse.jpg","Critical spare parts to stock"],["img/riyadh.jpg","ZATCA e-invoicing explained"]].map(x=>`<article class="card photo tilt"><img src="${x[0]}" alt=""><div class="pad"><h3>${x[1]}</h3><p class="mut">Practical guidance from the City Makers team.</p></div></article>`).join("")}</div></div>`;
+ ${[["img/rooftop.jpg","Summer readiness checklist"],["img/chiller.jpg","Chiller efficiency basics"],["img/control.jpg","BMS alarms that matter"],["img/technician.jpg","AMC vs break-fix costs"],["img/warehouse.jpg","Critical spare parts to stock"],["img/riyadh.jpg","ZATCA e-invoicing explained"]].map(x=>`<article class="card photo tilt"><img src="${x[0]}" alt=""><div class="pad"><h3>${x[1]}</h3><p class="mut">Practical guidance from the PosDevix team.</p></div></article>`).join("")}</div></div>`;
  if(p==="careers")return hero("Careers","Join technicians, drivers, storekeepers and sales across three branches.","img/meeting.jpg")+`<div class="wrap"><div class="grid g3">
  ${["HVAC Technician — Riyadh","Storekeeper — Jeddah","Sales Executive — Dammam"].map(x=>`<div class="card"><h3>${x}</h3><p class="mut">Full-time • Saudi Arabia</p><button class="btn small" onclick="toast('Application noted (demo)','ok')">Apply</button></div>`).join("")}</div></div>`;
  if(p==="faq")return hero("FAQ","Answers before you book.","img/control.jpg")+`<div class="wrap">${[["How fast is emergency response?","Critical SLA target is 4 hours for AMC Premium; standard jobs are scheduled by priority."],["Which payments do you accept?","Mada, HyperPay, Stripe, Apple Pay, bank transfer and cash (simulated in this demo)."],["Do you issue ZATCA invoices?","Invoices carry UUID/QR in the ZATCA Phase 2 flow (simulated here; production needs a real CSID)."],["What is the demo login?","Pick any role and user, OTP 1234."]].map(x=>`<div class="card" style="margin-bottom:14px"><h3>${x[0]}</h3><p class="mut">${x[1]}</p></div>`).join("")}</div>`;
- if(p==="contact")return hero("Contact","Riyadh HQ • Jeddah • Dammam — +966 11 234 5678 • info@citymakers.co","img/riyadh.jpg")+`<div class="wrap"><form class="card" onsubmit="event.preventDefault();toast('Message sent (demo)','ok')"><div class="formgrid"><div class="field"><label>Name</label><input required></div><div class="field"><label>Phone</label><input required></div></div><div class="field"><label>Message</label><textarea rows="4" required></textarea></div><button class="btn orange">Send Message</button></form></div>`;
+ if(p==="contact")return hero("Contact","Riyadh HQ • Jeddah • Dammam — +92 331 7732556 • info@posdevix.com","img/riyadh.jpg")+`<div class="wrap"><form class="card" onsubmit="event.preventDefault();toast('Message sent (demo)','ok')"><div class="formgrid"><div class="field"><label>Name</label><input required></div><div class="field"><label>Phone</label><input required></div></div><div class="field"><label>Message</label><textarea rows="4" required></textarea></div><button class="btn orange">Send Message</button></form></div>`;
  return pageHome()}
 function calcAMC(){const u=+$("#amc-units").value||0,r=+$("#amc-plan").value;const net=u*r;$("#amc-out").textContent=`${sar(net)} + VAT ${sar(net*VAT)} = ${sar(net*1.15)} / year`}
-function submitBooking(e){e.preventDefault();const ref="CM-2026-"+String(++DB.seq.ticket).padStart(5,"0");
+function submitBooking(e){e.preventDefault();const ref="PD-2026-"+String(++DB.seq.ticket).padStart(5,"0");
  const svc=SERVICES.find(s=>s.name===$("#bk-service").value)||SERVICES[0];
  DB.tickets.unshift({ref,customer:$("#bk-name").value,service:svc.name,site:$("#bk-site").value,priority:$("#bk-pri").value,status:"New",tech:"—",sla:"24h",amount:svc.price,slot:$("#bk-slot").value});
  audit("Website booking "+ref+" created");notify("New booking "+ref+" from website");save();
  toast("✅ Booking confirmed: "+ref+" — visible in Admin, Manager, Customer & Technician portals","ok");S.page="track";render();setTimeout(()=>{$("#tk-ref").value=ref;trackTicket()},50)}
 function trackTicket(){const ref=$("#tk-ref").value.trim().toUpperCase();const tk=DB.tickets.find(x=>x.ref===ref);
  $("#tk-out").innerHTML=tk?`<div class="rules"><b>${tk.ref}</b> — ${esc(tk.service)} for ${esc(tk.customer)}<br>Status: ${badge(tk.status)} Technician: ${esc(tk.tech)} • SLA: ${esc(tk.sla)} • Site: ${esc(tk.site)}<br><span class="mut">Timeline: Booked → Assigned → En route → Working → Completed → Invoiced → Paid</span></div>`
- :`<div class="rules"><b>Not found.</b> Check the reference, e.g. CM-2026-00261.</div>`}
+ :`<div class="rules"><b>Not found.</b> Check the reference, e.g. PD-2026-00261.</div>`}
 
 /* ---------- ONE LOGIN ---------- */
 function showLogin(){S.view="login";S.drawer=false;document.body.classList.remove("drawer-open");S.loginRole=S.loginRole||"admin";render();window.scrollTo(0,0)}
@@ -241,8 +241,8 @@ function ticketRows(list){return list.map(x=>`<tr><td>${x.ref}</td><td>${esc(x.c
 function invoiceRows(){return DB.invoices.map(i=>`<tr><td>${i.ref}</td><td>${esc(i.customer)}</td><td>${sar(i.net)}</td><td>${sar(i.vat)}</td><td>${sar(i.total)}</td><td>${sar(i.paid)}</td><td>${sar(i.total-i.paid)}</td><td>${badge(i.status)}</td><td>${esc(i.zatca)}</td>
 <td>${i.total>i.paid?`<button class="btn small" onclick="payModal('${i.ref}')">Collect</button>`:""}</td></tr>`)}
 function genericRows(mod){const names=["Riyadh Tower Co.","Al Noor Mall","Palm Hotel Group","Sahara Offices","Jeddah Corniche Hotel"];
- return names.map((n,i)=>`<tr><td>CM-${2026}-${String(1000+i*7+mod.length).padStart(4,"0")}</td><td>${n}</td><td>${esc(mod)}</td><td>${["Riyadh","Jeddah","Dammam"][i%3]}</td><td>${badge(["Active","Pending","Completed","Active","Pending"][i])}</td><td>${sar(850+i*1375)}</td></tr>`)}
-function docFoot(){return `<div class="doc-foot">${posBrand("posbrand-doc")}<span>City Makers Complete Platform • Demo document — integrations simulated</span></div>`}
+ return names.map((n,i)=>`<tr><td>PD-${2026}-${String(1000+i*7+mod.length).padStart(4,"0")}</td><td>${n}</td><td>${esc(mod)}</td><td>${["Riyadh","Jeddah","Dammam"][i%3]}</td><td>${badge(["Active","Pending","Completed","Active","Pending"][i])}</td><td>${sar(850+i*1375)}</td></tr>`)}
+function docFoot(){return `<div class="doc-foot">${posBrand("posbrand-doc")}<span>PosDevix Complete Platform • Demo document — integrations simulated</span></div>`}
 function moduleBody(role,mod){
  const head=`<div class="rules"><b>Purpose &amp; specific rules — ${esc(mod)}</b><ul>${rulesFor(mod).map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>`;
  if(mod==="Dashboard")return kpiRow()+head+`<div class="grid g2"><div class="card"><h3>Latest tickets</h3>${DB.tickets.slice(0,5).map(x=>`<div class="mini-row"><div><b>${x.ref}</b><small>${esc(x.customer)} • ${esc(x.service)}</small></div><div class="mini-end">${badge(x.status)}<small>SLA ${esc(x.sla)} • ${sar(x.amount)}</small></div></div>`).join("")}</div>
@@ -423,12 +423,12 @@ function downloadCSV(name){const rows=[["Ref","Customer","Service/Module","Statu
  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=name.replace(/\W+/g,"-")+".csv";a.click();
  toast("⬇️ CSV downloaded","ok")}
-function resetDemo(){localStorage.removeItem("cm-complete-v1");DB=seed();save();toast("Demo data reset","ok");render()}
+function resetDemo(){localStorage.removeItem("posdevix-complete-v2");DB=seed();save();toast("Demo data reset","ok");render()}
 
 /* ---------- MOBILE APP ---------- */
 function pageMobile(){const app=S.mobileApp,tabs=app==="customer"?["Home","Book","Track","Pay","Profile"]:["Home","Jobs","Route","Earnings","Profile"];
  const scr=os=>`<div class="phone ${os==="ios"?"ios":""}"><div class="scr"><div class="notch"><i></i></div>
- <div class="apphead"><b>${app==="customer"?"🏢 Customer App":"🔧 Technician App"}</b><div style="font-size:12px;opacity:.85">${os==="ios"?"iOS":"Android"} • City Makers • OTP 1234 demo</div></div>
+ <div class="apphead"><b>${app==="customer"?"🏢 Customer App":"🔧 Technician App"}</b><div style="font-size:12px;opacity:.85">${os==="ios"?"iOS":"Android"} • PosDevix • OTP 1234 demo</div></div>
  <div class="appbody">${mobileBody(app,S.mobileTab)}</div><div class="app-brand">${posBrand("posbrand-app")}</div>
  <div class="tabbar">${tabs.map(tb=>`<button class="${S.mobileTab===tb?"on":""}" onclick="S.mobileTab='${tb}';render()">${tb}</button>`).join("")}</div></div></div>`;
  return `<div class="util util-login"><span>📱 Mobile App — Customer 16 + Technician 10 modules</span>${posBrand("posbrand-util")}<span class="util-hide">Shared dataset with all portals</span></div>
